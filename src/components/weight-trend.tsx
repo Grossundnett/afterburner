@@ -139,7 +139,7 @@ export function WeightTrend({
           y2={goalY}
           stroke="var(--signal)"
           strokeWidth="1.5"
-          strokeDasharray="4 3"
+          strokeDasharray="4 4"
           vectorEffect="non-scaling-stroke"
         />
         <text
@@ -197,7 +197,7 @@ export function WeightTrend({
             y2={goalY}
             stroke={statusColor(status)}
             strokeWidth="1.5"
-            strokeDasharray="3 3"
+            strokeDasharray="4 4"
             vectorEffect="non-scaling-stroke"
           />
         )}

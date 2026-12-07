@@ -4,7 +4,7 @@ The current state is in `STATUS_latest.md`. The plan is in `FEATURES_TO_ADD.md`.
 
 ## Sprint tracker
 
-### Sprint 0 — Panel v3 visual upgrade ⬜ next
+### Sprint 0 — Panel v3 visual upgrade ✅ 8 Dec 2026
 Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_style`
 
 - [x] Run colour → lime `#A3E635` (fixes the clash with `--signal`)
@@ -16,7 +16,7 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] Chart glow: lines glow, and only the latest bar is lit
 - [x] HUD strip: Streak + This week (with space left for Target race)
 - [x] Brand mark, plus PWA icons at 192, 512 and maskable
-- [ ] Desktop and 360px check, build passes, pushed
+- [x] Desktop and 360px check, build passes, pushed
 
 ### Sprint 1 — Race prep ⬜ waiting for green light
 - [ ] Supabase keep-alive diagnosed and fixed
@@ -48,6 +48,7 @@ Decide after Sprint 1 whether the installable website already covers it.
 | 26 Oct | Theme rolled out (crimson / ember / per-sport accents, glow). Migration 0018. **`/spend` frozen**, spending moved to the Wallet app |
 | 26 Oct–7 Dec | Using the app, no code changes |
 | 7 Dec | Sprint 1 planned (`FEATURES_TO_ADD.md`). Panel v3 mockup approved. Style captured in `/afterburner_style`. Docs cleaned up |
+| 8 Dec | **Sprint 0 complete.** Panel v3 visual upgrade: lime run accent, Cascadia Mono, Tron grid, card light-trails, glowing hero numbers, chart glow, HUD strip, brand mark + PWA icons |
 
 ## Decisions that shaped the app
 

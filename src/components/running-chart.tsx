@@ -152,7 +152,7 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
       {/* Pace chart — inverted y so improvement shows as line going up */}
       {paceScale && pacePoints.length > 0 && (
         <>
-          <p className="mt-4 text-[11px] tabular-nums text-text-muted">
+          <p className="mt-4 font-mono text-[10px] tabular-nums text-text-muted">
             pace (faster ↑)
           </p>
           <svg
@@ -211,7 +211,7 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
       {/* Distance bars */}
       {distScale && distPoints.length > 0 && (
         <>
-          <p className="mt-3 text-[11px] tabular-nums text-text-muted">
+          <p className="mt-3 font-mono text-[10px] tabular-nums text-text-muted">
             distance (km)
           </p>
           <svg

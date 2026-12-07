@@ -71,7 +71,7 @@ export function AppNav({ email }: NavProps) {
         {/* Log today is separated from the destination links because it is an
             action, not a place. The border-t makes the distinction visible
             without needing a different component type. */}
-        <div className="mx-2 mt-4 border-t border-border pt-4">
+        <div className="mx-2 mt-4">
           <Link
             href="/log"
             className="flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-[14px] font-semibold transition-opacity hover:opacity-90 active:opacity-80"

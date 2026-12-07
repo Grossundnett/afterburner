@@ -1,8 +1,8 @@
 # Afterburner — Status
 
-Last updated: 7 December 2026
+Last updated: 8 December 2026
 
-**Where we are:** the fitness side is built and in daily use. `/spend` has been frozen since 26 Oct. No code has been committed since 26 Oct. Next is **Sprint 0** (the Panel v3 visual upgrade), then **Sprint 1** (race prep). See `FEATURES_TO_ADD.md` for the plan and `PROGRESS.md` for the history.
+**Where we are:** the fitness side is built and in daily use, now with the Panel v3 visual upgrade (Sprint 0 complete). `/spend` has been frozen since 26 Oct. Next is **Sprint 1** (race prep). See `FEATURES_TO_ADD.md` for the plan and `PROGRESS.md` for the history.
 
 Live: `afterburner-two.vercel.app` · repo `Grossundnett/afterburner` (private)
 Supabase ref `ijnemkslclmpjhewydkk`, Mumbai (ap-south-1) · Vercel region `bom1` (never change it, because it halved load time)
@@ -15,10 +15,10 @@ My user id `bff03fd3-1687-487a-b9ce-ef26ba1c553c` · test account `d88c6d72-ab28
 | # | Issue | Next action |
 |---|---|---|
 | 1 | **Supabase keeps disconnecting.** A keep-alive already exists (`.github/workflows/keep-alive.yml`, Mon + Thu 06:00 UTC). It is either failing or not running. | GitHub → repo → **Actions** → "Keep Supabase awake" → open the latest run. A red run shows the HTTP code: 401 means the key secret is wrong, 5xx means the project is paused. No runs at all means the schedule is off. Fix based on that one result. |
-| 2 | **Run colour clashes with goal colour.** Run `#FF7A45` vs `--signal` `#FF7A1A`, so goal lines vanish on run charts. | Fixed in Sprint 0: run becomes lime `#A3E635`. |
-| 3 | **PWA colours are stale.** `manifest.ts` still uses the old green `#121A17`. | Sprint 0. |
-| 4 | **No real app icon.** It's a placeholder favicon. | Sprint 0 (brand mark). |
-| 5 | **"Log today" doesn't match across screens.** Ember on desktop, crimson on mobile. | Sprint 0. |
+| ~~2~~ | ~~Run colour clashes with goal colour.~~ | **Fixed** Sprint 0: run is now lime `#A3E635`. |
+| ~~3~~ | ~~PWA colours are stale.~~ | **Fixed** Sprint 0: manifest uses `#05070A`. |
+| ~~4~~ | ~~No real app icon.~~ | **Fixed** Sprint 0: brand mark SVG + PWA icons (192/512/maskable), favicon, apple-touch-icon. |
+| ~~5~~ | ~~"Log today" doesn't match across screens.~~ | **Fixed** Sprint 0: ember on both desktop and mobile. |
 
 ---
 
@@ -48,7 +48,7 @@ Frozen 26 Oct 2026. Spending is tracked in the Wallet app (BudgetBakers) instead
 
 - **Style source of truth:** the `/afterburner_style` command (`.claude/commands/afterburner_style.md`).
 - **Visual reference:** `documentation/design/panel_v3_mockup.html`. Approved 7 Dec 2026: "precisely like this".
-- `globals.css` still holds the pre-v3 Tron: Ares tokens. Sprint 0 brings it in line with the mockup.
+- `globals.css` now matches the v3 mockup: Tron grid backdrop, card light-trails, `.card` / `.card-title` classes, sport-specific `--accent` via `data-sport`. Fonts: Segoe UI for text, self-hosted Cascadia Mono for numbers. Brand mark in sidebar + login + PWA icons.
 
 ## 5. Migrations
 
