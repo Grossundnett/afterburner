@@ -53,14 +53,14 @@
   --color-text-muted: var(--text-muted);
   --color-accent:     var(--accent);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Segoe UI", system-ui, ui-sans-serif, sans-serif;
+  --font-mono: var(--font-cascadia-mono), ui-monospace, Menlo, monospace;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Every tap target (keypad digits, chips, buttons) opts out of the browser's

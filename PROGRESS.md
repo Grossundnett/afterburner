@@ -10,7 +10,7 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] Run colour → lime `#A3E635` (fixes the clash with `--signal`)
 - [x] `manifest.ts` colours → `#05070A`
 - [x] "Log today" in ember on mobile too, and the Panel `<h1>` glows
-- [ ] Fonts: Segoe UI / system stack for text, self-hosted Cascadia Mono for numbers
+- [x] Fonts: Segoe UI / system stack for text, self-hosted Cascadia Mono for numbers
 - [ ] Tron grid backdrop
 - [ ] Card light-trail, card titles with a glowing square, hero numbers glowing in mono
 - [ ] Chart glow: lines glow, and only the latest bar is lit

@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorkerRegister } from "./ServiceWorkerRegister";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+/**
+ * Cascadia Mono — Microsoft's OFL monospace, self-hosted so phones show the
+ * same tabular digits as Windows. Downloaded from the v2404.23 release at
+ * github.com/microsoft/cascadia-code (OFL-1.1 licence).
+ */
+const cascadiaMono = localFont({
+  src: [
+    { path: "../fonts/CascadiaMono-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/CascadiaMono-SemiBold.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-cascadia-mono",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -22,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${cascadiaMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegister />
