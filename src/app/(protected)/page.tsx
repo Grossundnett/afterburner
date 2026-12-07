@@ -107,7 +107,7 @@ export default async function Panel() {
   return (
     <main className="flex flex-1 justify-center p-5">
       <div className="flex w-full max-w-[900px] flex-col gap-5">
-        <h1 className="text-[24px] font-semibold tracking-tight text-text">
+        <h1 className="glow-text text-[26px] font-[650] tracking-[-0.01em] text-text">
           Panel
         </h1>
 

@@ -110,7 +110,7 @@ export function AppNav({ email }: NavProps) {
             to. */}
         <Link
           href="/log"
-          className="flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] font-medium text-accent"
+          className="flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] font-medium text-signal"
         >
           <PlusIcon className="h-5 w-5" />
           Log today
