@@ -625,6 +625,13 @@ Work module by module: auth, then schema, then one form. Review each before movi
 
 ## 16. Design system
 
+> **Superseded (7 Dec 2026):** the current design language is the
+> `/afterburner_style` command (`.claude/commands/afterburner_style.md`) and
+> the approved reference `documentation/design/panel_v3_mockup.html`. The "one base,
+> many accents" rule below still holds; specific colours and values here are
+> historical.
+
+
 Reference: monkeytype's dark theme. What makes it work is not the colour — it's the card pattern (small muted label above, large mono number below), heavy negative space, and **one accent doing all the work**. Reproduce that discipline before reproducing the palette.
 
 ### Rule: one base, many accents

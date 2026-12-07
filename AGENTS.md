@@ -3,13 +3,17 @@
 Personal multi-sport training tracker — running, cycling, swimming, gym, body
 metrics, and a discipline layer built around wake time.
 
-**Read `ARCHITECTURE.md` for the full spec** (data model, integrations, design
-tokens). **Read `BUILD.md`** for the ordered build steps and where we currently
-are. **Read `PHASE2.md`** for the prioritised backlog from a month of real use.
+**Start every session with `STATUS_latest.md`** (where things stand), then
+`FEATURES_TO_ADD.md` (the sprint plan; build nothing outside the current
+sprint) and `PROGRESS.md` (tick items off here when they ship).
+`documentation/ARCHITECTURE.md` holds the data model and integration design.
 
-**`Spend_Research.md` is the source of truth for `/spend`** and supersedes any
-earlier spend spec given in conversation. Where the two disagree, the research
-brief wins.
+**All UI follows the `/afterburner_style` command**
+(`.claude/commands/afterburner_style.md`). `documentation/design/panel_v3_mockup.html`
+is the approved visual reference: match it, don't reinterpret it.
+
+**`/spend` is frozen** (since 26 Oct 2026). Don't build on it. Its docs are
+in `spend_tab/` for reference only.
 
 ## How to work with me
 
@@ -30,8 +34,8 @@ If a library's current API differs from what you remember, say so rather than
 guessing — I would rather check the docs than debug a hallucinated signature.
 This applies especially to `@supabase/ssr`, whose API has changed recently.
 
-Don't build ahead. If a step in `BUILD.md` says one form, build one form — not a
-dashboard, not navigation, not charts. Scope creep here is the main risk to this
+Don't build ahead. If a sprint item says one page, build one page — not the
+next item too. Scope creep here is the main risk to this
 project shipping.
 
 ## Non-negotiables
@@ -98,5 +102,6 @@ decisions should be defensible and worth explaining in a README.
   modules and anything touching auth, RLS or the schema.
 - Keep per-file explanations to 2-3 lines unless I ask for more.
 - No status reports, verification summaries or HTML reports unless I
-  explicitly ask. BUILD.md is the status.
+  explicitly ask. STATUS_latest.md and PROGRESS.md are the status — update them
+  when an item ships.
 - Run typecheck/lint/build once before committing, not after every edit.

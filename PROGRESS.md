@@ -1,0 +1,59 @@
+# Afterburner — Progress
+
+The current state is in `STATUS_latest.md`. The plan is in `FEATURES_TO_ADD.md`.
+
+## Sprint tracker
+
+### Sprint 0 — Panel v3 visual upgrade ⬜ next
+Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_style`
+
+- [ ] Run colour → lime `#A3E635` (fixes the clash with `--signal`)
+- [ ] `manifest.ts` colours → `#05070A`
+- [ ] "Log today" in ember on mobile too, and the Panel `<h1>` glows
+- [ ] Fonts: Segoe UI / system stack for text, self-hosted Cascadia Mono for numbers
+- [ ] Tron grid backdrop
+- [ ] Card light-trail, card titles with a glowing square, hero numbers glowing in mono
+- [ ] Chart glow: lines glow, and only the latest bar is lit
+- [ ] HUD strip: Streak + This week (with space left for Target race)
+- [ ] Brand mark, plus PWA icons at 192, 512 and maskable
+- [ ] Desktop and 360px check, build passes, pushed
+
+### Sprint 1 — Race prep ⬜ waiting for green light
+- [ ] Supabase keep-alive diagnosed and fixed
+- [ ] Race finder (Bergman + NextLap scraper, daily cron)
+- [ ] `/races` page + "Target this race"
+- [ ] Strava link (built, switched on later)
+- [ ] Readiness score
+- [ ] AI race-prep coach + training plan
+- [ ] Zepp → Afterburner import
+
+### Sprint 2 — Phone app ⬜ later
+Decide after Sprint 1 whether the installable website already covers it.
+
+---
+
+## Timeline
+
+| Date | Milestone |
+|---|---|
+| 11 Sep 2026 | Repo created. Architecture, build guide, agent rules, design tokens |
+| 15–18 Sep | Supabase wired up. Google OAuth verified in production. Keep-alive workflow |
+| 19–20 Sep | Schema + RLS (proven across two accounts). `/log` day form and activities |
+| 24 Sep | `/days` list view |
+| 29 Sep | First month of real use leads to the Phase 2 backlog. P0 fixes: Save day keeps the typed activity, gym/yoga hide distance, user-extensible sports, day stepping |
+| 30 Sep–2 Oct | **Panel**: weight trend, contribution grid + streaks, week vs last week, sleep & wake, blockers, running, two-column desktop. Verdict colours, bullet charts, floating sleep bars, goal projection |
+| 6–7 Oct | Persistent nav, pending/success states on buttons, editable activities, half-marathon goal bar, naps, ride → cycling |
+| 1–14 Oct | `/spend` v1 → six-category model, `get_dashboard` RPC, plan page, CSV import (migrations 0003, 0006–0015) |
+| 22–23 Oct | Spend sprint: sinking fund, Monday transfer, emotion tags, 48h waitlist, night mode, Sunday review, PWA quick-add (0016–0017). Tron: Ares theme preview |
+| 26 Oct | Theme rolled out (crimson / ember / per-sport accents, glow). Migration 0018. **`/spend` frozen**, spending moved to the Wallet app |
+| 26 Oct–7 Dec | Using the app, no code changes |
+| 7 Dec | Sprint 1 planned (`FEATURES_TO_ADD.md`). Panel v3 mockup approved. Style captured in `/afterburner_style`. Docs cleaned up |
+
+## Decisions that shaped the app
+
+- **Charts are hand-rolled SVG Server Components** with no chart library, which keeps the phone page light.
+- **One dark base, accents rebind per sport.** The app reads as one thing.
+- **Honest data.** Gaps are shown, empty cards say so, and every number gets a verdict.
+- **`/spend` was frozen, not deleted.** It stays a portfolio piece, but there's no daily upkeep.
+- **Gym templates were dropped.** Notes are faster than dropdowns.
+- **Health Connect / Google Fit were dropped** because the data is on-device only. Zepp comes back in Sprint 1 via Strava sync or file import.

@@ -1,0 +1,16 @@
+{
+  // Tidy Explorer: config files fold under package.json, secrets under .env.example,
+  // CLAUDE.md under AGENTS.md. Nothing moves on disk — the tools still find them.
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, tsconfig.json, tsconfig.tsbuildinfo, next.config.ts, next-env.d.ts, eslint.config.mjs, postcss.config.mjs, skills-lock.json, .gitignore, .gitattributes",
+    ".env.example": ".env.local, client_secret_*.json",
+    "AGENTS.md": "CLAUDE.md"
+  },
+  "files.exclude": {
+    ".next": true,
+    "supabase/.temp": true,
+    ".agents": true
+  }
+}
