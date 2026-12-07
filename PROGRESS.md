@@ -8,7 +8,7 @@ The current state is in `STATUS_latest.md`. The plan is in `FEATURES_TO_ADD.md`.
 Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_style`
 
 - [x] Run colour → lime `#A3E635` (fixes the clash with `--signal`)
-- [ ] `manifest.ts` colours → `#05070A`
+- [x] `manifest.ts` colours → `#05070A`
 - [ ] "Log today" in ember on mobile too, and the Panel `<h1>` glows
 - [ ] Fonts: Segoe UI / system stack for text, self-hosted Cascadia Mono for numbers
 - [ ] Tron grid backdrop

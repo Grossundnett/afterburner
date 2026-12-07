@@ -20,8 +20,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Personal multi-sport training tracker",
     start_url: "/log",
     display: "standalone",
-    background_color: "#121A17",
-    theme_color: "#121A17",
+    background_color: "#05070A",
+    theme_color: "#05070A",
     icons: [
       {
         src: "/favicon.ico",
