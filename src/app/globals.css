@@ -63,6 +63,24 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Tron grid floor — fixed, fades out below the top of the viewport */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.35;
+  mask-image: radial-gradient(
+    ellipse 90% 60% at 50% 0%,
+    #000 30%,
+    transparent 75%
+  );
+  z-index: 0;
+}
+
 /* Every tap target (keypad digits, chips, buttons) opts out of the browser's
    own double-tap-to-zoom gesture detection. Without this, some mobile
    browsers hold a ~300ms "is this a double-tap?" delay before firing click,
