@@ -104,6 +104,33 @@ export default async function Panel() {
     row.weight_kg === null ? [] : [{ date: row.date, value: row.weight_kg }],
   );
 
+  // HUD: streak (computed from activeDates, newest-first date list)
+  const sortedDatesDesc: string[] = [];
+  for (let i = 0; i < WINDOW_DAYS; i++) sortedDatesDesc.push(addDays(today, -i));
+
+  let curStreak = 0;
+  for (const d of sortedDatesDesc) {
+    if (activeDates.has(d)) curStreak++;
+    else if (curStreak > 0) break;
+  }
+  let longStreak = 0;
+  let run = 0;
+  for (const d of [...sortedDatesDesc].reverse()) {
+    if (activeDates.has(d)) { run++; if (run > longStreak) longStreak = run; }
+    else run = 0;
+  }
+
+  // HUD: this week km (all sports with distance)
+  const thisWeekKm =
+    thisActivities
+      .filter((a) => a.distance_m !== null)
+      .reduce((s, a) => s + (a.distance_m ?? 0), 0) / 1000;
+  const lastWeekKm =
+    lastActivities
+      .filter((a) => a.distance_m !== null)
+      .reduce((s, a) => s + (a.distance_m ?? 0), 0) / 1000;
+  const kmDiff = thisWeekKm - lastWeekKm;
+
   return (
     <main className="flex flex-1 justify-center px-5 py-7 md:px-7">
       <div className="flex w-full max-w-[920px] flex-col gap-5">
@@ -119,6 +146,51 @@ export default async function Panel() {
           <p className="font-mono text-[12px] uppercase tracking-[0.04em] text-text-muted">
             Wake target 07:00
           </p>
+        </div>
+
+        {/* HUD strip: Target race (placeholder), Streak, This week */}
+        <div className="grid grid-cols-1 gap-5 min-[640px]:grid-cols-[1.3fr_1fr_1fr]">
+          {/* Target race — placeholder, built in Sprint 1 */}
+          <div className="card" style={{ "--accent": "var(--signal)" } as React.CSSProperties}>
+            <p className="card-title">Target race</p>
+            <p className="mt-2 text-[13px] text-text-muted">
+              No race targeted yet.
+            </p>
+          </div>
+
+          {/* Streak */}
+          <div className="card">
+            <p className="card-title">Streak</p>
+            <p className="glow-text mt-2 font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
+              {curStreak}
+              <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> days</span>
+            </p>
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-text-muted">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: curStreak > 0 ? "var(--good)" : "var(--warn)" }}
+              />
+              Longest {longStreak}
+            </p>
+          </div>
+
+          {/* This week */}
+          <div className="card" data-sport="run">
+            <p className="card-title">This week</p>
+            <p className="glow-text mt-2 font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
+              {thisWeekKm.toFixed(1)}
+              <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> km</span>
+            </p>
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-text-muted">
+              <span
+                aria-hidden="true"
+                className="inline-block h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: kmDiff >= 0 ? "var(--good)" : "var(--warn)" }}
+              />
+              {kmDiff >= 0 ? "+" : ""}{kmDiff.toFixed(1)} on last week
+            </p>
+          </div>
         </div>
 
         {/* 1. Activity grid — full width */}
