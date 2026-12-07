@@ -1,4 +1,5 @@
 import { signInWithGoogle } from "@/app/auth/actions";
+import { BrandMark } from "@/components/brand-mark";
 import { safeNextPath } from "@/lib/url";
 
 /**
@@ -24,8 +25,9 @@ export default async function LoginPage({
   return (
     <main className="flex flex-1 items-center justify-center p-6">
       <div className="flex w-full max-w-sm flex-col gap-8">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-[28px] font-semibold tracking-tight text-text">
+        <div className="flex flex-col items-center gap-3">
+          <BrandMark size={64} />
+          <h1 className="glow-text text-[26px] font-[650] tracking-[-0.01em] text-text">
             Afterburner
           </h1>
           <p className="text-[13px] tracking-[0.02em] text-text-muted">
@@ -36,7 +38,7 @@ export default async function LoginPage({
         {error ? (
           <p
             role="alert"
-            className="border border-border bg-surface-2 p-3 text-[13px] font-medium text-text"
+            className="rounded-lg border border-border bg-surface-2 p-3 text-[13px] font-medium text-text"
           >
             {error}
           </p>
@@ -46,7 +48,7 @@ export default async function LoginPage({
           <input type="hidden" name="next" value={next} />
           <button
             type="submit"
-            className="w-full cursor-pointer rounded-md border border-border bg-surface px-4 py-3 text-[15px] font-medium text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="w-full cursor-pointer rounded-lg border border-border bg-surface px-4 py-3 text-[15px] font-medium text-text transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Continue with Google
           </button>

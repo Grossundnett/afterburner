@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "gen:types": "npx --yes supabase gen types typescript --project-id ijnemkslclmpjhewydkk > src/lib/database.types.ts",
-    "test:rls": "node scripts/rls-check.mjs"
+    "test:rls": "node scripts/rls-check.mjs",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { signOut } from "@/app/auth/actions";
+import { BrandMark } from "@/components/brand-mark";
 
 type NavProps = { email?: string };
 
@@ -31,8 +32,9 @@ export function AppNav({ email }: NavProps) {
         }}
         aria-label="Main navigation"
       >
-        <div className="px-4 py-5">
-          <span className="glow-text text-[12px] font-semibold tracking-[0.12em] uppercase text-accent">
+        <div className="flex items-center gap-2 px-4 py-5">
+          <BrandMark size={26} />
+          <span className="glow-text text-[12px] font-bold tracking-[0.16em] uppercase text-accent">
             Afterburner
           </span>
         </div>
