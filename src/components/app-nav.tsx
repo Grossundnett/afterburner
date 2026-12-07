@@ -23,7 +23,12 @@ export function AppNav({ email }: NavProps) {
     <>
       {/* ── Desktop sidebar ──────────────────────────────────────── */}
       <aside
-        className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[160px] flex-col border-r border-border bg-surface"
+        className="hidden md:flex fixed inset-y-0 left-0 z-40 w-[168px] flex-col border-r border-border"
+        style={{
+          background: "color-mix(in srgb, var(--surface) 85%, transparent)",
+          backdropFilter: "blur(6px)",
+          WebkitBackdropFilter: "blur(6px)",
+        }}
         aria-label="Main navigation"
       >
         <div className="px-4 py-5">
@@ -42,10 +47,16 @@ export function AppNav({ email }: NavProps) {
                   ? "glow-text text-text"
                   : "text-text-muted hover:text-text"
               }`}
+              style={
+                active(href)
+                  ? { background: "linear-gradient(90deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent)" }
+                  : undefined
+              }
             >
               {active(href) && (
                 <span
                   className="absolute left-0 top-[6px] bottom-[6px] w-[2px] rounded-full bg-accent"
+                  style={{ boxShadow: "0 0 8px var(--accent)" }}
                   aria-hidden="true"
                 />
               )}
@@ -61,7 +72,12 @@ export function AppNav({ email }: NavProps) {
         <div className="mx-2 mt-4 border-t border-border pt-4">
           <Link
             href="/log"
-            className="flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-[14px] font-medium bg-signal text-bg transition-opacity hover:opacity-90 active:opacity-80"
+            className="flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-[14px] font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+            style={{
+              background: "var(--signal)",
+              color: "#120600",
+              boxShadow: "0 0 18px color-mix(in srgb, var(--signal) 45%, transparent)",
+            }}
           >
             <PlusIcon className="h-4 w-4 shrink-0" />
             Log today

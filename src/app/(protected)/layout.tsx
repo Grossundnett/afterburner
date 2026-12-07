@@ -16,7 +16,7 @@ export default async function ProtectedLayout({
           On mobile, keep space below for the fixed 60px bottom bar.
           flex-1 + flex-col preserves the existing chain so pages that
           use flex-1 on their <main> still fill the viewport. */}
-      <div className="relative z-[1] flex flex-1 flex-col md:ml-[160px] pb-[60px] md:pb-0">
+      <div className="relative z-[1] flex flex-1 flex-col md:ml-[168px] pb-[76px] md:pb-0">
         {children}
       </div>
     </>

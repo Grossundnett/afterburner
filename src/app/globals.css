@@ -81,6 +81,47 @@ body::before {
   z-index: 0;
 }
 
+/* Card — flat, no shadow; light-trail on the top edge in the card's accent.
+   Every card MUST use this class and set --accent via data-sport or inline. */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.9;
+}
+
+/* Card title: 11px uppercase muted, preceded by a 6×6 accent square with glow */
+.card-title {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.card-title::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+  flex-shrink: 0;
+}
+
 /* Every tap target (keypad digits, chips, buttons) opts out of the browser's
    own double-tap-to-zoom gesture detection. Without this, some mobile
    browsers hold a ~300ms "is this a double-tap?" delay before firing click,

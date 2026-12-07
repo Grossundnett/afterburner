@@ -42,8 +42,8 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
 
   if (runs.length === 0) {
     return (
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <p className="text-[13px] tracking-[0.02em] text-text-muted">Running</p>
+      <section className="card" data-sport="run">
+        <p className="card-title">Running</p>
         <p className="mt-2 text-[13px] text-text-muted">
           No runs in the last 90 days.
         </p>
@@ -134,17 +134,14 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
   const paceSegments = paceScale ? splitOnGaps(pacePoints, MAX_GAP_DAYS) : [];
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="text-[13px] tracking-[0.02em] text-text-muted">Running</p>
+    <section className="card" data-sport="run">
+      <p className="card-title">Running · pace</p>
 
       {best5K && (
         <div className="mt-2">
-          <p className="font-mono text-[36px] leading-none tabular-nums text-text">
+          <p className="glow-text font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
             {fmtPace(best5K.avg_pace_s_per_km!)}
-            <span className="text-[15px] text-text-muted"> /km</span>
-          </p>
-          <p className="mt-1 font-mono text-[13px] tabular-nums text-text-muted">
-            best 5K pace · {formatDate(best5K.date, "row")}
+            <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> /km best 5K</span>
           </p>
         </div>
       )}

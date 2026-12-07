@@ -27,8 +27,8 @@ export function WeightTrend({
 
   if (!scale) {
     return (
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <p className="text-[13px] tracking-[0.02em] text-text-muted">Weight</p>
+      <section className="card" data-sport="body">
+        <p className="card-title">Weight</p>
         <p className="mt-2 text-[13px] text-text-muted">
           No weight logged in the last 90 days.
         </p>
@@ -100,12 +100,12 @@ export function WeightTrend({
   const goalY = scaleWithGoal.y(GOAL_KG);
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="text-[13px] tracking-[0.02em] text-text-muted">Weight</p>
+    <section className="card" data-sport="body">
+      <p className="card-title">Weight</p>
 
-      <p className="mt-2 font-mono text-[36px] leading-none tabular-nums text-text">
+      <p className="glow-text mt-2 font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
         {latest.value.toFixed(1)}
-        <span className="text-[15px] text-text-muted"> kg</span>
+        <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> kg</span>
       </p>
 
       <p className="mt-1 font-mono text-[13px] tabular-nums text-text-muted">

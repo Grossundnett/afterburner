@@ -21,10 +21,17 @@ function trainedFill(minutes: number): string {
       const pct = PCTS[i];
       return pct === 100
         ? "var(--accent)"
-        : `color-mix(in srgb, var(--accent) ${pct}%, var(--surface))`;
+        : `color-mix(in srgb, var(--accent) ${pct}%, var(--surface-2))`;
     }
   }
   return "var(--accent)";
+}
+
+/** Top-step trained cells get a subtle glow per the mockup. */
+function trainedGlow(minutes: number): string | undefined {
+  return minutes >= STEPS[3]
+    ? "0 0 6px color-mix(in srgb, var(--accent) 53%, transparent)"
+    : undefined;
 }
 
 type DayStatus = "not_logged" | "rest" | "blocked" | "trained";
@@ -149,22 +156,22 @@ export function ContributionGrid({
         : `${curStreak}-day streak — best is ${longStreak}.`;
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="text-[13px] tracking-[0.02em] text-text-muted">Activity</p>
+    <section className="card">
+      <p className="card-title">Last {Math.ceil(TOTAL / 7)} weeks</p>
 
       {/* Headline: two numbers side by side, compact so the grid dominates. */}
       <div className="mt-2 flex items-baseline gap-5">
         <div className="flex items-baseline gap-1.5">
-          <p className="font-mono text-[28px] leading-none tabular-nums text-text">
+          <p className="glow-text font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
             {curStreak}
           </p>
-          <p className="text-[12px] text-text-muted">day streak</p>
+          <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)" }}>day streak</span>
         </div>
         <div className="flex items-baseline gap-1.5">
-          <p className="font-mono text-[28px] leading-none tabular-nums text-text">
+          <p className="glow-text font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
             {longStreak}
           </p>
-          <p className="text-[12px] text-text-muted">best</p>
+          <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)" }}>best</span>
         </div>
       </div>
 
@@ -216,11 +223,17 @@ export function ContributionGrid({
             // together they land under 600ms (RESEARCH.md §2.7).
             const delay = `${(order * 3.2).toFixed(1)}ms`;
 
+            const glow = status === "trained" ? trainedGlow(minutes) : undefined;
+
             return (
               <rect
                 key={date}
                 className="grid-cell-in"
-                style={{ animationDelay: delay, transformOrigin: `${cx}px ${cy}px` }}
+                style={{
+                  animationDelay: delay,
+                  transformOrigin: `${cx}px ${cy}px`,
+                  ...(glow ? { filter: `drop-shadow(${glow})` } : {}),
+                }}
                 x={x}
                 y={y}
                 width={CELL}

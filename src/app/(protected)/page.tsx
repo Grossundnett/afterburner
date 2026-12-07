@@ -105,15 +105,21 @@ export default async function Panel() {
   );
 
   return (
-    <main className="flex flex-1 justify-center p-5">
-      <div className="flex w-full max-w-[900px] flex-col gap-5">
-        <h1 className="glow-text text-[26px] font-[650] tracking-[-0.01em] text-text">
-          Panel
-        </h1>
-
-        <p className="font-mono text-[13px] tracking-[0.02em] text-text-muted">
-          {formatDate(from, "row")} — {formatDate(today, "row")}
-        </p>
+    <main className="flex flex-1 justify-center px-5 py-7 md:px-7">
+      <div className="flex w-full max-w-[920px] flex-col gap-5">
+        <div className="flex items-end justify-between">
+          <div>
+            <h1 className="glow-text text-[26px] font-[650] tracking-[-0.01em] text-text">
+              Panel
+            </h1>
+            <p className="font-mono text-[12px] uppercase tracking-[0.04em] text-text-muted">
+              {formatDate(from, "row")} — {formatDate(today, "row")}
+            </p>
+          </div>
+          <p className="font-mono text-[12px] uppercase tracking-[0.04em] text-text-muted">
+            Wake target 07:00
+          </p>
+        </div>
 
         {/* 1. Activity grid — full width */}
         <ContributionGrid

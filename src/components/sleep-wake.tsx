@@ -36,10 +36,8 @@ export function SleepWake({
 
   if (nights.length === 0) {
     return (
-      <section className="rounded-lg border border-border bg-surface p-5">
-        <p className="text-[13px] tracking-[0.02em] text-text-muted">
-          Sleep & wake
-        </p>
+      <section className="card" data-sport="discipline">
+        <p className="card-title">Sleep & wake</p>
         <p className="mt-2 text-[13px] text-text-muted">
           No sleep data in the last 90 days.
         </p>
@@ -84,14 +82,12 @@ export function SleepWake({
   const bandH = Math.abs(bandBot - bandTop);
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="text-[13px] tracking-[0.02em] text-text-muted">
-        Sleep & wake
-      </p>
+    <section className="card" data-sport="discipline">
+      <p className="card-title">Sleep & wake</p>
 
-      <p className="mt-2 font-mono text-[36px] leading-none tabular-nums text-text">
+      <p className="glow-text mt-2 font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
         {avgDuration.toFixed(1)}
-        <span className="text-[15px] text-text-muted"> h avg</span>
+        <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> h avg</span>
       </p>
 
       <Verdict status={status} sentence={sentence} />

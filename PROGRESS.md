@@ -12,7 +12,7 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] "Log today" in ember on mobile too, and the Panel `<h1>` glows
 - [x] Fonts: Segoe UI / system stack for text, self-hosted Cascadia Mono for numbers
 - [x] Tron grid backdrop
-- [ ] Card light-trail, card titles with a glowing square, hero numbers glowing in mono
+- [x] Card light-trail, card titles with a glowing square, hero numbers glowing in mono
 - [ ] Chart glow: lines glow, and only the latest bar is lit
 - [ ] HUD strip: Streak + This week (with space left for Target race)
 - [ ] Brand mark, plus PWA icons at 192, 512 and maskable

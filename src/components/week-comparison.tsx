@@ -184,14 +184,12 @@ export function WeekComparison({
         : `${sessions.thisLabel} sessions this week, down from ${sessions.lastLabel}.`;
 
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
-      <p className="text-[13px] tracking-[0.02em] text-text-muted">
-        This week vs last
-      </p>
+    <section className="card">
+      <p className="card-title">This week vs last</p>
 
-      <p className="mt-2 font-mono text-[36px] leading-none tabular-nums text-text">
+      <p className="glow-text mt-2 font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
         {sessions.thisLabel}
-        <span className="text-[15px] text-text-muted"> sessions</span>
+        <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> sessions</span>
       </p>
 
       <Verdict status={sessions.status} sentence={sentence} />
