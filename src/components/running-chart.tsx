@@ -1,4 +1,5 @@
 import {
+  areaPath,
   buildScale,
   linePath,
   splitOnGaps,
@@ -161,6 +162,18 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
             aria-label="Running pace over 90 days, lower is faster"
             preserveAspectRatio="none"
           >
+            <defs>
+              <linearGradient id="run-area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            {/* Area fill under the pace line */}
+            {paceSegments.map((seg, i) => (
+              <path key={`area-${i}`} d={areaPath(seg, paceScale)} fill="url(#run-area)" />
+            ))}
+
             {paceSegments.map((seg, i) => (
               <path
                 key={i}
@@ -171,6 +184,7 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
+                style={{ filter: "drop-shadow(0 0 4px var(--accent))" }}
               />
             ))}
 
@@ -181,7 +195,7 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
                 cy={paceScale.y(p.value)}
                 r="3.5"
                 fill="var(--accent)"
-                stroke="var(--surface)"
+                stroke="var(--bg)"
                 strokeWidth="2"
                 vectorEffect="non-scaling-stroke"
               >
@@ -207,9 +221,10 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
             aria-label="Distance per run"
             preserveAspectRatio="none"
           >
-            {distPoints.map(({ date, value }) => {
+            {distPoints.map(({ date, value }, idx) => {
               const barH = distScale.y(0) - distScale.y(value);
               const barY = distScale.y(value);
+              const isLatest = idx === distPoints.length - 1;
               return (
                 <rect
                   key={date}
@@ -219,7 +234,8 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
                   height={Math.max(barH, 2)}
                   rx={2}
                   fill="var(--accent)"
-                  fillOpacity="0.6"
+                  fillOpacity={isLatest ? 1 : 0.55}
+                  style={isLatest ? { filter: "drop-shadow(0 0 6px var(--accent))" } : undefined}
                 >
                   <title>
                     {formatDate(date, "short")}: {value.toFixed(1)} km
@@ -243,13 +259,19 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
             </span>
           </div>
           <svg
-            viewBox={`0 0 ${WIDTH} 8`}
+            viewBox={`0 0 ${WIDTH} 6`}
             className="mt-1 w-full"
             aria-label={`Half marathon progress: best ${fmtTime(bestHM.duration_s!)}, goal ${fmtTime(HM_GOAL_S)}`}
             preserveAspectRatio="none"
           >
-            <rect x={0} y={0} width={WIDTH} height={8} rx={4} fill="var(--surface-2)" />
-            <rect x={0} y={0} width={hmFillW} height={8} rx={4} fill="var(--signal)" />
+            <defs>
+              <linearGradient id="hm-fill" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="var(--signal)" stopOpacity="0.5" />
+                <stop offset="100%" stopColor="var(--signal)" stopOpacity="1" />
+              </linearGradient>
+            </defs>
+            <rect x={0} y={0} width={WIDTH} height={6} rx={3} fill="var(--surface-2)" />
+            <rect x={0} y={0} width={hmFillW} height={6} rx={3} fill="url(#hm-fill)" style={{ filter: "drop-shadow(0 0 10px var(--signal))" }} />
           </svg>
           <p className="mt-1 font-mono text-[11px] tabular-nums text-text-muted">
             {hmRemaining !== null && hmRemaining > 0

@@ -173,7 +173,7 @@ export function WeightTrend({
           />
         ))}
 
-        {/* 7-day moving average — the main line */}
+        {/* 7-day moving average — the main line, glowing */}
         {maSegments.map((seg, i) => (
           <path
             key={i}
@@ -182,6 +182,7 @@ export function WeightTrend({
             stroke="var(--accent)"
             strokeWidth="2"
             strokeLinecap="round"
+            style={{ filter: "drop-shadow(0 0 4px var(--accent))" }}
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
@@ -209,7 +210,7 @@ export function WeightTrend({
               cy={scaleWithGoal.y(p.value)}
               r="3.5"
               fill="var(--accent)"
-              stroke="var(--surface)"
+              stroke="var(--bg)"
               strokeWidth="2"
               vectorEffect="non-scaling-stroke"
             >
