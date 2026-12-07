@@ -7,7 +7,7 @@ The current state is in `STATUS_latest.md`. The plan is in `FEATURES_TO_ADD.md`.
 ### Sprint 0 — Panel v3 visual upgrade ⬜ next
 Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_style`
 
-- [ ] Run colour → lime `#A3E635` (fixes the clash with `--signal`)
+- [x] Run colour → lime `#A3E635` (fixes the clash with `--signal`)
 - [ ] `manifest.ts` colours → `#05070A`
 - [ ] "Log today" in ember on mobile too, and the Panel `<h1>` glows
 - [ ] Fonts: Segoe UI / system stack for text, self-hosted Cascadia Mono for numbers

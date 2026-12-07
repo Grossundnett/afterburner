@@ -21,7 +21,7 @@
   --accent-ink: #0A0407; /* text/icon colour on a solid --accent fill */
 }
 
-[data-sport="run"]        { --accent: #FF7A45; }
+[data-sport="run"]        { --accent: #A3E635; }
 [data-sport="cycling"]    { --accent: #2DB1FF; }
 [data-sport="swim"]       { --accent: #4ECDC4; }
 [data-sport="gym"]        { --accent: #A78BFA; }

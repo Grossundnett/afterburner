@@ -11,7 +11,7 @@
  * "a sport".
  */
 export const SPORT_FALLBACK_PALETTE = [
-  "#FF7A45", // orange   — run
+  "#A3E635", // lime     — run
   "#2DB1FF", // sky      — cycling
   "#4ECDC4", // teal     — swim
   "#A78BFA", // violet   — gym
