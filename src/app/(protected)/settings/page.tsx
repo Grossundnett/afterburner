@@ -1,5 +1,5 @@
 import { createClient, getClaims } from "@/lib/supabase/server";
-import { stravaConfigured } from "@/lib/strava";
+import { stravaConfigured, stravaEnabled } from "@/lib/strava";
 import { StravaCard } from "./strava-card";
 
 export default async function SettingsPage({
@@ -20,12 +20,17 @@ export default async function SettingsPage({
   }
 
   const supabase = await createClient();
+  const enabled = stravaEnabled();
 
-  const { data: stravaToken } = await supabase
-    .from("strava_tokens")
-    .select("athlete_id")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const stravaToken = enabled
+    ? (
+        await supabase
+          .from("strava_tokens")
+          .select("athlete_id")
+          .eq("user_id", userId)
+          .maybeSingle()
+      ).data
+    : null;
 
   const statusMsg = typeof params.strava === "string" ? params.strava : null;
 
@@ -41,12 +46,14 @@ export default async function SettingsPage({
           </p>
         </div>
 
-        <StravaCard
-          connected={!!stravaToken}
-          configured={stravaConfigured()}
-          athleteId={stravaToken?.athlete_id ?? null}
-          statusMsg={statusMsg}
-        />
+        {enabled && (
+          <StravaCard
+            connected={!!stravaToken}
+            configured={stravaConfigured()}
+            athleteId={stravaToken?.athlete_id ?? null}
+            statusMsg={statusMsg}
+          />
+        )}
       </div>
     </main>
   );

@@ -6,12 +6,16 @@ import {
   refreshTokens,
   getActivity,
   mapActivity,
+  stravaEnabled,
 } from "@/lib/strava";
 
 export const runtime = "nodejs";
 
 // Strava subscription verification (one-time, during webhook setup)
 export async function GET(request: Request) {
+  if (!stravaEnabled()) {
+    return new NextResponse(null, { status: 404 });
+  }
   const url = new URL(request.url);
   const mode = url.searchParams.get("hub.mode");
   const token = url.searchParams.get("hub.verify_token");
@@ -30,6 +34,10 @@ export async function GET(request: Request) {
 
 // Strava event webhook
 export async function POST(request: Request) {
+  if (!stravaEnabled()) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const body = await request.json();
 
   // Only process activity create/update events

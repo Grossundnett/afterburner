@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient, getClaims } from "@/lib/supabase/server";
-import { exchangeCode } from "@/lib/strava";
+import { exchangeCode, stravaEnabled } from "@/lib/strava";
 
 export async function GET(request: Request) {
+  if (!stravaEnabled()) {
+    return new NextResponse(null, { status: 404 });
+  }
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const error = url.searchParams.get("error");

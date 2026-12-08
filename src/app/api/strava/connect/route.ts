@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { getClaims } from "@/lib/supabase/server";
-import { authorizeUrl, stravaConfigured } from "@/lib/strava";
+import { authorizeUrl, stravaConfigured, stravaEnabled } from "@/lib/strava";
 
 export async function GET() {
+  if (!stravaEnabled()) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const { data: claims } = await getClaims();
   if (!claims?.claims.sub) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });

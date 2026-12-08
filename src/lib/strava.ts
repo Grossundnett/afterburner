@@ -23,6 +23,10 @@ export interface StravaActivity {
   description: string | null;
 }
 
+export function stravaEnabled(): boolean {
+  return process.env.STRAVA_ENABLED === "true";
+}
+
 export function stravaConfigured(): boolean {
   return !!(
     process.env.STRAVA_CLIENT_ID &&
