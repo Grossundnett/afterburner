@@ -95,11 +95,13 @@ Researched 8 Dec 2026. Sources are scraped in tiers. The aggregators give breadt
   - Opening the tab marks the updates as seen. Filters per priority (P3 is off by default).
   - App (Sprint 2): the same Updates tab. Push stays **off**, unless Flash asks for it later.
 
-### 4. Strava link (built now, switched on later)
-- OAuth "Connect Strava" plus a webhook that pulls new activities into `/log`.
-- **The Strava API doesn't need Premium.** A personal app with 1 athlete is allowed.
-- **⚠️ Strava's API agreement prohibits using its data with AI.** Strava data feeds charts and readiness only. It is never sent to Claude.
-- Dedupe against manual logs: same sport, start within 10 minutes.
+### 4. Strava link: SHELVED (decided 9 Dec 2026)
+Strava's API Policy (effective 1 June 2026) makes it a bad fit:
+- The developer must hold a Strava subscription.
+- Strava data may be **cached for 7 days at most** (§6.2), but Afterburner keeps history forever.
+- **No AI use at all, including summaries placed into an AI context window** (§5.3).
+
+**Instead:** Strava writes GPS activities (time, distance, calories) into **Health Connect**, and Zepp writes there too. The Android app (Sprint 2) reads Health Connect, so no Strava API, no 7-day limit and no AI restriction. If any Strava code was already built: keep it **disconnected**, never connect it, and don't store any Strava API data.
 
 ### 5. Readiness score (0–100) for the targeted race
 - **Computed in SQL** (`get_readiness(p_today date)` — security invoker, RLS applies). Same function called by web and future Android app.
@@ -114,22 +116,44 @@ Researched 8 Dec 2026. Sources are scraped in tiers. The aggregators give breadt
 - Verdict sentence names the weakest discipline and the gap: "Swim holds you back: longest 400 m of 750 m".
 - Shows the score and per-discipline percentages in sport colours on the Panel HUD Target race card.
 
-### 6. AI race-prep coach (Claude only, not Grok)
-- Sends: readiness breakdown, 6 weeks of training summaries, race details.
-- Returns: what's on track, what's behind, and whether the date is realistic.
-- **"Make me a training plan"** builds a weekly plan up to race day. It's stored in `training_plan` and shown on the Panel as "this week's target".
-- The Claude API is billed separately from Claude Pro. Cap calls per day.
+### 6. AI race-prep coach: ⏸ ON HOLD, moved to the "Checkpoint: AI Coach" below
+Not built in Sprint 1. Decided 9 Dec 2026. See the checkpoint section before Sprint 3.
 
 ### 7. Zepp → Afterburner without typing
-- **A (recommended):** Zepp → Settings → link Strava. Workouts flow in through #4 with zero taps.
-- **B:** a PWA share target. Zepp → Share → Afterburner. Works on Android without the Play Store.
-- **C:** an upload page for Zepp's export ZIP (CSV).
+- **Now (web):** an upload page for Zepp's export ZIP (CSV), plus a PWA share target if Zepp's Share produces a file. Imported rows get `source = 'zepp'`.
+- **Sprint 2 (app):** Zepp → Health Connect → Afterburner, automatic hourly background sync. This becomes the main path.
+- ~~Zepp → Strava → Afterburner~~ was dropped with the Strava API (see #4).
 - **Flash to share:** sample Zepp exports when we reach this feature.
 
 ## Sprint 2 — Phone app (later)
 Full plan, including Play Store steps and database options: `documentation/APP_PLAN.md`.
 - Android app on the Play Store. Share Zepp workouts straight in. Website stays as the visualisation dashboard.
 - **Decide after Sprint 1.** If the PWA share target (7B) works, the Play Store app may not be needed.
+
+## ⏸ Checkpoint: AI Coach (return here before Sprint 3, do not build until Flash says so)
+**Status: on hold since 9 Dec 2026.** `/next` must not build anything here. Flash will come back to this and decide before the calorie tracker sprint.
+
+### Decisions Flash still has to make
+1. **Coach structure:** what data the coach stores, what it can access, and how it builds the best plan (and improves it over time instead of starting from scratch each time).
+2. **Pairing with calorie tracking:** how the coach uses food data (Sprint 3) to give the best nutrition advice alongside training.
+3. **Which AI service** to use.
+
+### Notes from the 9 Dec discussion (input for the decision, not decided)
+- **AI service options:**
+  - Vercel AI Gateway: free tier with $5/month credit; Claude or Gemini on paid terms (no training).
+  - Groq free plan: about 1,000 requests a day on open models; doesn't train on data.
+  - Anthropic API: small signup credit.
+  - Ruled out: the Gemini API free tier (Google uses prompts to improve products, so not for health data), and OpenRouter `:free` (depends on the host). The Gemini Pro and Claude Pro subscriptions don't include API access.
+  - Expected use is about 20 calls a month, roughly $1–2 even on paid models.
+- **Memory draft:**
+  - `training_plans` (versioned) and `plan_sessions` (one row per planned session).
+  - `plan_adherence`: a SQL view of planned vs done.
+  - `coach_memory`: durable facts, visible and editable by Flash.
+  - `coach_sessions`: a summary of each call, its decisions, model and tokens.
+- **Each call reads:** profile, memory facts, current plan, adherence, readiness trend, weeks to race and the last 3 session summaries. It adjusts the next 1–2 weeks; it doesn't regenerate everything.
+- **Safety in code:** the AI's output is validated before saving. Volume rises at most 10% a week, every 4th week is a deload, there's a taper before race day, and nothing is scheduled after race day.
+- **Strava rule:** anything derived from Strava data never reaches the AI. Manual, Zepp and Health Connect data are fine.
+- **Rate limit** is stored in the database, not in memory.
 
 ## Sprint 3 — Calorie & protein tracker (one of the final sprints)
 Built into Afterburner, not a separate app. It comes after the phone app (Sprint 2), because food is logged on the phone, 3–5 times a day.
@@ -172,6 +196,5 @@ Built into Afterburner, not a separate app. It comes after the phone app (Sprint
 - **AI read of blockers and notes:** recurring obstacles. Needs about 3 months of blocker data. Could share the Sprint 1 AI plumbing.
 
 ## Open questions
-1. Strava + AI: keep Strava data out of the AI context? (Recommended: yes.)
 2. Event radius: default is Karnataka + neighbours (+ any IRONMAN in India). Change it?
 3. Monthly cap on Claude API spend?

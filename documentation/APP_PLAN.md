@@ -1,101 +1,146 @@
 # Afterburner — Android App Plan (Sprint 2)
 
-Last updated: 7 December 2026 · Status: **plan only, starts after Sprint 1**
+Last updated: 8 December 2026 · Status: **plan only, starts after Sprint 1**
 
-**Split of jobs:** the **phone app is for capturing data** (logging, imports, reminders, exports). The **website is for looking at it** (the Panel, charts, races, AI coach). Both read and write the same Supabase database, so anything logged on one appears on the other straight away.
+**Both surfaces do both jobs, with different strengths:**
+- **Phone app:** the main place to log (quick log, Health Connect, Zepp share), **and** a full view of progress: Panel cards, streak, races, Updates, AI coach. Flash will check progress on the phone often.
+- **Website:** the big-screen view (full Panel, deep charts, race planning), **and** uploads/imports when easier on a laptop (Zepp export ZIP, CSV).
+- Both read and write the same Supabase database under the same login, so anything done on one appears on the other straight away.
 
 ---
 
-## 1. Recommendation: build it with Expo (React Native)
+## 1. Framework: native Android (Kotlin + Jetpack Compose)
 
-| Option | What it is | Verdict |
-|---|---|---|
-| **Expo (React Native)** | A real Android app written in TypeScript/React, which you already know | ✅ **Recommended.** It's the only option that does everything you asked for well. |
-| TWA / PWABuilder | The website wrapped as a Play Store app | ❌ Fast to ship, but it can't read Health Connect, so Zepp data still needs manual steps. It feels like the website. |
-| Capacitor | The website inside a native shell, plus plugins | ⚠️ Possible, but our Next.js Server Components can't be bundled into the app. It would load the live site and feel like a browser. |
-| Kotlin (native Android) | Google's own language | ❌ A new language for one app. Too slow for a solo project. |
+**Decided 8 Dec 2026.** Flash's priorities, in order: a solid, beautiful, smooth app; **battery-efficient**; UI freedom; **rock-solid Health Connect and app sync**; properly paired with the website. Sharing code with the website does **not** matter ("formulas can be written twice"). Android only (Play Store).
 
-Why Expo wins for your four goals:
+| Option | Health Connect sync | Battery / performance | UI freedom | Verdict |
+|---|---|---|---|---|
+| **Kotlin + Jetpack Compose** | ✅ **Google's own SDK.** New features land here first: background reads, the Changes API (incremental sync), history beyond 30 days | ✅ Best. No extra runtime; WorkManager batches background work the way Android wants | ✅ Compose: any layout, Canvas drawing for charts, glow, smooth animation | ✅ **Recommended** |
+| Flutter | ⚠️ Via the `health` plugin, which lags new features. **Background sync still needs a Kotlin WorkManager worker anyway** | ✅ Very good (Impeller) | ✅ Excellent, pixel-level | Strong #2 |
+| Expo (React Native) | ⚠️ Community library, tied to React Native versions (v6 needs a newer RN than Expo ships today). Background sync is the weak spot | ⚠️ Good, but there's a JS runtime on top | ✅ Good | Best only if code sharing mattered |
+| Kotlin Multiplatform | ✅ Same as native | ✅ Same as native | ✅ Compose | Only adds value for iOS later |
+| Capacitor / PWA wrapper | ❌ Weak or none | ⚠️ Browser-based | ⚠️ Web UI | Ruled out |
 
-1. **Easier logging:** a native quick-log screen that works offline and syncs when you're back online.
-2. **Notifications:** proper Android notifications, both scheduled on the phone and sent from the server.
-3. **Linking other apps:** **Health Connect**. This is Android's shared fitness store. Zepp, Strava, Google Fit and others can write workouts, sleep and weight into it, and Afterburner reads them. One integration covers many apps.
-4. **Smooth exporting:** generate CSV/JSON and hand it to the Android share sheet (Drive, WhatsApp, email).
+**Why native wins on *your* criteria:**
+1. **Sync is the core feature, and native does it best.** Health Connect's background reads plus the **Changes API** let the app pull *only what's new since the last sync*, every hour, through WorkManager, without you opening the app. That's the most battery-friendly way Android allows. Cross-platform frameworks reach this through wrappers, or by writing this exact Kotlin anyway.
+2. **Battery:** no JavaScript or Dart engine running. WorkManager bundles background jobs with other apps' work and respects Doze and battery saver.
+3. **Smooth and flexible:** Jetpack Compose is Google's modern UI toolkit. The Panel v3 look (glow, Tron grid, light-trails, Cascadia Mono) is drawn directly with Compose Canvas.
+4. **Widgets done right:** home-screen widgets via Jetpack Glance (streak, today's status).
+5. **Longevity:** it's Google's own stack for Android, so you're never waiting on a third-party library to catch up.
 
-## 2. How the app links to the website
+**iPhone later, without starting over:** Kotlin Multiplatform can share the app's data, sync and logic layer with iOS, and Compose Multiplatform can share screens. Health Connect is Android-only (iPhone uses HealthKit), which is true for every framework. **Rule from day one:** keep the data/domain layer in plain Kotlin, with no Android imports, in its own module. Android-only parts (Health Connect, WorkManager, widgets) live in a separate layer. Then iOS means adding a layer, not rewriting. Building for iOS needs a Mac.
+
+**The language question:** Claude Code writes the Kotlin, and you review it and test on your phone, the same workflow as the website. It's a new language for you to read, not one you write from scratch.
+
+**The "formulas written twice" risk, solved anyway:** every important calculation (readiness, streaks, weekly totals, food memory) lives in **Supabase SQL functions** (RPCs), the same pattern as `get_dashboard`. The website and the app both just call them, so the numbers can never disagree, with no shared app code needed. Design tokens live in one `design/tokens.json` that both read.
+
+## 2. Health Connect: the hub, and how it's kept secure
 
 ```
-Zepp / Strava / other apps ──▶ Health Connect ──▶ Afterburner app ──┐
-Zepp "Share" ─────────────────────────────────▶ Afterburner app ──┤
-Manual quick-log ─────────────────────────────▶ Afterburner app ──┼──▶ Supabase (same tables, same RLS)
-                                                                   │          │
-                                          Afterburner website ◀────┘          ▼
-                                          (Panel, races, AI coach)     Edge Function / Vercel cron
-                                                                       ──▶ push notifications
+Zepp ─┐
+Strava ─┼─▶ Health Connect (on your phone, behind your screen lock) ──read-only──▶ Afterburner app ──HTTPS + your login──▶ Supabase (RLS)
+Others ─┘
 ```
 
-- **The same Google login** on both. Supabase Auth works in Expo, so you're the same user everywhere.
-- **The same tables and RLS.** No new backend, and no API layer to build for basic reads and writes.
-- **Shared logic** (units, dates, readiness score) moves into a small shared folder that both projects import. That way the phone and the website never disagree on a number.
-- **Repo layout:** a monorepo with `apps/web` (today's Next.js app) and `apps/mobile` (Expo). Moving the website into `apps/web` is its own small step, done first.
+**What Zepp sends to Health Connect:** steps, heart rate, SpO2, sleep (duration + stages), calories, and workouts on most setups. Enable it in Zepp → Profile → App settings → Health Connect.
 
-## 3. What the app does (v1)
+### Security rules (non-negotiable for the app)
+1. **Read-only, minimum data.** Ask only for what's used: exercise sessions, distance, sleep, weight, heart rate (resting/avg per workout). Never ask for write access. Never ask for anything "just in case".
+2. **Health Connect itself is locked.** Android stores it on-device and requires a screen lock (PIN, pattern or password). If you deny a permission twice, Android blocks re-asking, so the app explains each permission before asking.
+3. **Login tokens in the Android Keystore** (encrypted DataStore backed by Keystore), never in plain storage.
+4. **No secret keys in the app.** Anyone can unpack an Android app, so it only ever holds the publishable Supabase key. All protection comes from RLS, which you already have on every table, plus your login.
+5. **Offline queue is encrypted** on the phone, and cleared once synced.
+6. **Optional app lock:** fingerprint/face to open Afterburner (AndroidX Biometric).
+7. **Only summaries leave the phone.** Raw per-second heart-rate streams stay on the phone. The app uploads per-workout and per-night summaries. Less data stored means less to leak.
+8. **AI sees summaries only, and only Afterburner's own data.** Never raw Health Connect records. The use is disclosed in the privacy policy. Confirm Google's Health Connect policy on AI use during the Play declaration.
+9. **Your data, your control:** in-app **Export all** (CSV/JSON) and **Delete my account and data**. Play requires account deletion for apps with logins.
+10. **Transport:** HTTPS only (Supabase default). No custom backend that could leak.
+
+### Health Connect permissions the app asks for
+- Read: exercise sessions, distance, sleep, weight, heart rate.
+- **Background reads** (`READ_HEALTH_DATA_IN_BACKGROUND`), so sync happens hourly without opening the app.
+- **History** (`READ_HEALTH_DATA_HISTORY`), asked once, to import data older than 30 days on first setup. Without it, Health Connect only returns the last 30 days before the first permission.
+
+### Play Store gate for Health Connect (plan time for this)
+- Declare each Health Connect data type and why, **in Play Console** (the old Google Form is retired from Sept 2026).
+- **Approval takes up to 7 days, then another 5–7 business days** before access actually turns on. Start this the week Phase C begins, not at the end.
+
+## 3. One repo or two? **One repo (monorepo).**
+
+The website and the app *do* have different file structures, but that doesn't need two repos. Each gets its own folder with its own structure:
+
+```
+afterburner/
+├─ src/ public/ …   ← the website, stays exactly where it is (no risky move)
+├─ android/         ← the Kotlin/Compose app (Gradle project), its own structure
+├─ design/
+│  └─ tokens.json   ← colours, fonts, sizes: read by both web and app
+├─ supabase/        ← one database, one set of migrations + SQL functions for both
+├─ documentation/  spend_tab/
+└─ STATUS_latest.md  PROGRESS.md  FEATURES_TO_ADD.md  AGENTS.md
+```
+
+**Why one repo:**
+- **One database** means one `supabase/migrations`, and one set of SQL functions that both the site and the app call. Two repos would mean two copies drifting apart.
+- **Shared design tokens** stay in one place, so the look matches on both.
+- **Claude Code sees everything at once.** One `/next`, one `PROGRESS.md`, one `/afterburner_style`.
+- **The website doesn't move.** Vercel keeps building the site as today and ignores `android/`. Android Studio opens only `android/`.
+
+## 4. What the app does (v1)
 
 | Feature | Detail |
 |---|---|
 | Quick log | Wake, sleep, weight, blocker, activity. Big buttons, about 10 seconds. Works offline, syncs later |
-| Health Connect import | Reads workouts (with distance, duration, heart rate), sleep and weight. Asks permission once. Dedupes against manual entries (same sport, start within 10 min) |
-| Zepp share | Zepp → Share → Afterburner fills in the log. **Needs your Zepp export samples** |
-| Notifications | 07:00 wake check-in · nightly "not logged today" at 21:30 · streak at risk · race countdown (Sprint 1 races) · weekly summary on Sunday |
+| **Progress views** | Panel v3 cards on the phone: HUD strip, streak grid, weight trend, running, cycling, sleep, readiness. Numbers come from the same Supabase SQL functions as the web |
+| Health Connect sync | Workouts, sleep, weight, heart-rate summaries. Read-only. **Hourly background sync via WorkManager + the Changes API** (only new data), no need to open the app. Dedupes against manual entries (same sport, start within 10 min) |
+| Zepp share | Zepp → Share → Afterburner. **Needs your Zepp export samples** |
+| Races + Updates tab | Same as the website `/races` and `/updates`. No push notifications (off unless Flash asks) |
+| AI coach | Same coach as the website, reading summaries |
 | Export | All data or a date range as CSV/JSON, via the share sheet |
 | Home widget (later) | Streak and today's status on the home screen |
 
-The app follows `/afterburner_style`: same colours, glow, Cascadia Mono numbers and the brand mark as the icon.
+**The website keeps:** the full Panel, race planning and **uploads**: a Zepp export ZIP, CSV imports, bulk edits.
 
-## 4. Getting onto the Play Store
+The app follows `/afterburner_style`: same colours, glow, Cascadia Mono numbers and the brand mark as the icon. Charts are drawn with Compose Canvas.
+
+## 5. Getting onto the Play Store
 
 | Step | Detail |
 |---|---|
 | Developer account | Google Play Console, **$25 one-time**. Use your personal Google account |
 | **Closed test (mandatory)** | Personal accounts created after 13 Nov 2023 must run a closed test with **at least 12 testers opted in for 14 days in a row** before production is allowed. Recruit about 15–20 friends, since some drop out |
+| Health Connect declaration | In Play Console. Up to 7 days for approval, plus 5–7 business days to take effect |
 | Privacy policy | Required, especially for health data. Host it on the website at `/privacy` |
 | Data safety form | Declare what's collected (fitness, health) and that it isn't sold or shared |
-| Health Connect declaration | Play reviews apps that read Health Connect. You declare each data type and why. Ask only for what you use |
-| Build and sign | Expo's EAS Build produces the `.aab` file Google needs. The free tier is enough |
+| Account deletion | In-app plus a web link, required by Play |
+| Build and sign | Android Studio / Gradle builds the `.aab`. Play App Signing manages the key |
 | Store listing | Icon (the brand mark), screenshots from the Panel v3 style, short description |
 
-**Shortcut while waiting:** you can install your own build on your phone from day 1 through the internal testing track. The 12-tester rule only blocks the *public* listing.
+**Shortcut while waiting:** you can install your own build on your phone from day 1 (USB from Android Studio, or the internal testing track). The 12-tester rule only blocks the *public* listing.
 
-## 5. Phases
+## 6. Phases
 
 | Phase | What | Rough size |
 |---|---|---|
-| A | Monorepo move, Expo app shell, Google login, Panel v3 styling | 1 weekend |
-| B | Quick log + offline queue + sync | 1 weekend |
-| C | Health Connect import + dedupe | 1–2 weekends |
-| D | Notifications (local + server push) | 1 weekend |
-| E | Zepp share + CSV/JSON export | 1 weekend |
-| F | Play Console setup, privacy page, closed test (14 days) → production | 2+ weeks (mostly waiting) |
-
-**Check before starting:** if Sprint 1's Zepp → Strava → Afterburner sync already removes the typing, the app's main value becomes notifications and Health Connect. That's still worth it, but plan accordingly.
+| A | `android/` project, `design/tokens.json`, Kotlin/Compose shell, Google sign-in (Credential Manager → Supabase), secure storage, Panel v3 theme | 1–2 weekends |
+| B | Quick log + encrypted offline queue + sync | 1 weekend |
+| C | Health Connect: permissions, background reads, Changes API sync, dedupe. **File the Play declaration at the start of this phase** | 1–2 weekends |
+| D | Progress views (Panel cards on phone) + Races + Updates tab | 1–2 weekends |
+| E | Zepp share + export + delete-account | 1 weekend |
+| F | Play Console, privacy page, closed test (14 days) → production | 2+ weeks (mostly waiting) |
 
 ---
 
-## 6. Database: is there a free option that doesn't pause?
+## 7. Database: is there a free option that doesn't pause?
 
-**What actually happens on Supabase free:** a project pauses only after about **7 days with no database activity**. It's not a weekly shutdown. The keep-alive workflow is supposed to prevent it, and it's currently broken (see `STATUS_latest.md`, issue 1).
+**What actually happens on Supabase free:** a project pauses only after about **7 days with no database activity**. Fixed 8 Dec 2026 with a daily write (`ping()`, migration 0019) from GitHub Actions, plus the weekly event cron as backup.
 
 | Option | Free tier | Pauses? | What we'd lose or have to rebuild |
 |---|---|---|---|
-| **Supabase Free** (current) | 500 MB, auth, RLS, storage, edge functions | After ~7 days idle (fixable with a working keep-alive) | Nothing |
-| Supabase Pro | Same + much more | Never | $25/month |
-| **Neon** (Postgres) | 100 compute-hours/month, 1 GB per project, no card needed | Sleeps after 5 min idle and **wakes in a few hundred ms** on the next query. It's never stuck paused. Over the hour quota, it's suspended until next month | Auth (needs Clerk/Auth.js), file storage, edge functions. RLS policies tied to `auth.uid()` need rework |
-| **Turso** (SQLite) | 5 GB, 500M row reads/month | No | It's SQLite, not Postgres. All 18 migrations and the RPCs would need rewriting, plus auth |
-| Firebase Firestore | Generous free tier | No | Everything. It's NoSQL, so it's a full rewrite |
+| **Supabase Free** (current) | 500 MB, auth, RLS, storage, edge functions | After ~7 days idle (now prevented) | Nothing |
+| Supabase Pro | Same + daily backups | Never | $25/month |
+| Neon (Postgres) | 100 compute-hours/month, 1 GB | Sleeps after 5 min, wakes in ~ms | Auth, storage, RLS rework |
+| Turso (SQLite) | 5 GB | No | Not Postgres, so a full rewrite |
+| Firebase Firestore | 1 GiB, 50k reads/day | No | NoSQL, so a full rewrite |
 
-**Recommendation: stay on Supabase.**
-
-- Fix the keep-alive with a **daily Vercel cron**, which Sprint 1 adds anyway for the race scraper. Once you log daily, and the app makes that easy, the project never sits idle for 7 days.
-- Moving would cost weeks: auth, RLS, 18 migrations and the RPCs.
-- If you ever outgrow free, Supabase Pro at $25/month is cheaper than the rebuild.
-- **Neon is the best fallback** if you ever have to leave, since it's still Postgres. It only covers the database, though.
+**Recommendation: stay on Supabase.** One gap: the free plan has **no backups**. The app's **Export all** feature doubles as your personal backup, so run it monthly.

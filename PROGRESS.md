@@ -28,11 +28,17 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] Updates tab (`/updates`): in-app event updates with nav badge, no push notifications
 - [x] Strava link (built, switched on later)
 - [x] Readiness score
-- [ ] AI race-prep coach + training plan
+- ⏸ AI race-prep coach: ON HOLD, see "Checkpoint: AI Coach" below (not a task for /next)
 - [ ] Zepp → Afterburner import
 
 ### Sprint 2 — Phone app ⬜ later
 Decide after Sprint 1 whether the installable website already covers it.
+
+### ⏸ Checkpoint: AI Coach (before Sprint 3), on hold, Flash decides later
+Not a task list for `/next`. Decisions pending (details in FEATURES_TO_ADD.md → "Checkpoint: AI Coach"):
+1. Coach structure: what it stores, what it reads, how it builds and improves the plan
+2. How it pairs with calorie tracking for nutrition advice
+3. Which AI service
 
 ### Sprint 3 — Calorie & protein tracker ⬜ later
 - [ ] Targets (calories + protein) and the `foods` / `food_logs` / `nutrition_targets` tables
@@ -41,8 +47,8 @@ Decide after Sprint 1 whether the installable website already covers it.
 - [ ] Barcode lookup (Open Food Facts)
 - [ ] Food memory: most-eaten foods, usual portions, time-of-day ranking (`food_stats`)
 - [ ] Panel nutrition card (7-day average, protein days, weight overlay) + top-10 foods view
-- [ ] AI nutrition coach (shared with the race coach, numbers computed in code)
-- [ ] Photo log via Claude (optional)
+- ⏸ AI nutrition coach: depends on the AI Coach checkpoint
+- ⏸ Photo log via AI (optional): depends on the AI Coach checkpoint
 
 ---
 
