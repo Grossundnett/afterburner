@@ -632,6 +632,39 @@ export type Database = {
           },
         ]
       }
+      strava_tokens: {
+        Row: {
+          user_id: string
+          athlete_id: number
+          access_token: string
+          refresh_token: string
+          expires_at: string
+          scope: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          athlete_id: number
+          access_token: string
+          refresh_token: string
+          expires_at: string
+          scope?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          athlete_id?: number
+          access_token?: string
+          refresh_token?: string
+          expires_at?: string
+          scope?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       scrape_runs: {
         Row: {
           id: string

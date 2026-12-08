@@ -100,6 +100,15 @@ export function AppNav({ email, updatesBadge = 0 }: NavProps) {
         </div>
 
         <div className="mt-auto px-4 pb-5 pt-4">
+          <Link
+            href="/settings"
+            className={`mb-3 flex items-center gap-2 text-[13px] transition-colors ${
+              active("/settings") ? "glow-text text-text" : "text-text-muted hover:text-text"
+            }`}
+          >
+            <GearIcon className="h-4 w-4 shrink-0" />
+            Settings
+          </Link>
           {email && (
             <p className="mb-2 truncate font-mono text-[11px] text-text-muted">
               {email}
@@ -238,6 +247,24 @@ function FlagIcon({ className }: { className?: string }) {
     >
       <line x1="3" y1="2" x2="3" y2="14" />
       <path d="M3 2.5 C5 1 8 4 13 2.5 L13 9.5 C8 11 5 8 3 9.5" fill="currentColor" fillOpacity="0.15" />
+    </svg>
+  );
+}
+
+function GearIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="2.5" />
+      <path d="M6.8 1.5h2.4l.3 1.8a4.8 4.8 0 0 1 1.3.8l1.7-.6.9 1.6-1.4 1.1a4.8 4.8 0 0 1 0 1.6l1.4 1.1-.9 1.6-1.7-.6a4.8 4.8 0 0 1-1.3.8l-.3 1.8H6.8l-.3-1.8a4.8 4.8 0 0 1-1.3-.8l-1.7.6-.9-1.6 1.4-1.1a4.8 4.8 0 0 1 0-1.6L2.6 5.1l.9-1.6 1.7.6a4.8 4.8 0 0 1 1.3-.8Z" />
     </svg>
   );
 }
