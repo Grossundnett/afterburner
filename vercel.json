@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/scrape-races",
       "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/discover-races",
+      "schedule": "0 3 * * 1"
     }
   ]
 }

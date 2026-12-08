@@ -22,8 +22,10 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 
 ### Sprint 1 — Race prep ⬜ waiting for green light
 - [x] Supabase keep-alive diagnosed and fixed
-- [ ] Race finder (Bergman + NextLap scraper, daily cron)
-- [ ] `/races` page + "Target this race"
+- [x] Event finder: Tier A aggregators (RacesIndia ×13 sports, Zen Mountain, IndiaRunning, Eventzalley), daily cron, dedupe
+- [x] Event finder: Tier B organisers (Bergman, Tigerman, NEB, IRONMAN, Audax/BRM, HCL Cyclothon, OWSA…) + Tier C discovery queue
+- [ ] `/races` page: filters, "Target this race", "Interested", New badges
+- [ ] Event alerts: Web Push + weekly digest, per-priority settings, quiet hours
 - [ ] Strava link (built, switched on later)
 - [ ] Readiness score
 - [ ] AI race-prep coach + training plan
