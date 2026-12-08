@@ -82,6 +82,33 @@ export default async function Panel() {
   const activities = activitiesRes.data;
   const days = daysRes.data;
 
+  // Targeted race for the HUD card
+  const { data: targetedUserRace } = await supabase
+    .from("user_races")
+    .select("race_id")
+    .eq("user_id", userId)
+    .eq("status", "target")
+    .maybeSingle();
+
+  const targetedRace = targetedUserRace
+    ? (
+        await supabase
+          .from("races")
+          .select("name, sport, distance, date")
+          .eq("id", targetedUserRace.race_id)
+          .single()
+      ).data
+    : null;
+
+  const targetDaysAway =
+    targetedRace?.date
+      ? Math.ceil(
+          (new Date(targetedRace.date).getTime() -
+            new Date(today).getTime()) /
+            (1000 * 60 * 60 * 24),
+        )
+      : null;
+
   const minutesByDate = new Map<string, number>();
   // Separate from minutesByDate: duration is optional on an activity (a gym
   // entry can be just a sport, no time typed), so "was something logged" and
@@ -171,12 +198,33 @@ export default async function Panel() {
 
         {/* HUD strip: Target race (placeholder), Streak, This week */}
         <div className="grid grid-cols-1 gap-5 min-[640px]:grid-cols-[1.3fr_1fr_1fr]">
-          {/* Target race — placeholder, built in Sprint 1 */}
           <div className="card" style={{ "--accent": "var(--signal)" } as React.CSSProperties}>
             <p className="card-title">Target race</p>
-            <p className="mt-2 text-[13px] text-text-muted">
-              No race targeted yet.
-            </p>
+            {targetedRace ? (
+              <>
+                <p className="glow-text mt-2 text-[15px] font-semibold text-text">
+                  {targetedRace.name}
+                </p>
+                <p className="mt-1 text-[13px] text-text-muted">
+                  {targetedRace.distance}
+                  {targetedRace.date && (
+                    <span>
+                      {" "}· {formatDate(targetedRace.date, "row")}
+                    </span>
+                  )}
+                </p>
+                {targetDaysAway !== null && targetDaysAway >= 0 && (
+                  <p className="glow-text mt-2 font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
+                    {targetDaysAway}
+                    <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> days away</span>
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="mt-2 text-[13px] text-text-muted">
+                No race targeted yet.
+              </p>
+            )}
           </div>
 
           {/* Streak */}

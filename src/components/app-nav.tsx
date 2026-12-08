@@ -11,6 +11,7 @@ type NavProps = { email?: string };
 const NAV_LINKS = [
   { href: "/", label: "Panel", Icon: GridIcon },
   { href: "/days", label: "Days", Icon: CalendarIcon },
+  { href: "/races", label: "Events", Icon: FlagIcon },
 ] as const;
 
 export function AppNav({ email }: NavProps) {
@@ -196,6 +197,24 @@ function CardIcon({ className }: { className?: string }) {
         fill="currentColor"
         stroke="none"
       />
+    </svg>
+  );
+}
+
+function FlagIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="3" y1="2" x2="3" y2="14" />
+      <path d="M3 2.5 C5 1 8 4 13 2.5 L13 9.5 C8 11 5 8 3 9.5" fill="currentColor" fillOpacity="0.15" />
     </svg>
   );
 }
