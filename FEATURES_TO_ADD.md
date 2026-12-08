@@ -1,6 +1,6 @@
 # Afterburner — Features to Add
 
-Last updated: 8 December 2026
+Last updated: 9 December 2026
 
 Progress is ticked in `PROGRESS.md`. Nothing in Sprint 1 or later gets built until Flash says go.
 
@@ -119,16 +119,17 @@ Strava's API Policy (effective 1 June 2026) makes it a bad fit:
 ### 6. AI race-prep coach: ⏸ ON HOLD, moved to the "Checkpoint: AI Coach" below
 Not built in Sprint 1. Decided 9 Dec 2026. See the checkpoint section before Sprint 3.
 
-### 7. Zepp → Afterburner without typing
+### 7. Zepp → Afterburner without typing: ⏸ ON HOLD (9 Dec 2026) until Flash shares a Zepp export ZIP
 - **Now (web):** an upload page for Zepp's export ZIP (CSV), plus a PWA share target if Zepp's Share produces a file. Imported rows get `source = 'zepp'`.
 - **Sprint 2 (app):** Zepp → Health Connect → Afterburner, automatic hourly background sync. This becomes the main path.
 - ~~Zepp → Strava → Afterburner~~ was dropped with the Strava API (see #4).
 - **Flash to share:** sample Zepp exports when we reach this feature.
 
-## Sprint 2 — Phone app (later)
-Full plan, including Play Store steps and database options: `documentation/APP_PLAN.md`.
-- Android app on the Play Store. Share Zepp workouts straight in. Website stays as the visualisation dashboard.
-- **Decide after Sprint 1.** If the PWA share target (7B) works, the Play Store app may not be needed.
+## Sprint 2 — Android app (green-lit 9 Dec 2026)
+**Native Kotlin + Jetpack Compose**, decided 8 Dec 2026. The full spec is in `documentation/APP_PLAN.md`: framework choice, Health Connect background sync, the 10 security rules, the repo layout (`android/` folder, website doesn't move) and the Play Store steps. The checklist is in `PROGRESS.md`.
+- The app is for logging **and** viewing progress. The website is the big-screen view and the place for uploads. Same database, same login.
+- No push notifications. The Updates tab works the same as on the web.
+- **Strava API is shelved** (see Sprint 1 §4). Strava activities reach Afterburner through **Health Connect** in the app instead. The Strava code from commit `948a330` stays in the repo but **switched off**: its routes return 404 unless `STRAVA_ENABLED=true`, which is never set.
 
 ## ⏸ Checkpoint: AI Coach (return here before Sprint 3, do not build until Flash says so)
 **Status: on hold since 9 Dec 2026.** `/next` must not build anything here. Flash will come back to this and decide before the calorie tracker sprint.
@@ -171,7 +172,7 @@ Built into Afterburner, not a separate app. It comes after the phone app (Sprint
    - Portion presets: katori, roti, plate, glass.
    - Under 10 seconds per meal, or it won't get used.
 4. **Photo log (optional):** snap a plate, and Claude suggests items and portions for you to confirm. It's an estimate you correct, never logged silently.
-5. **Calories burned** come from Health Connect / Strava activities already in the app. Shown as context only, not "you earned X more food".
+5. **Calories burned** come from Health Connect activities already in the app. Shown as context only, not "you earned X more food".
 6. **Panel card (v3 style):**
    - Hero: 7-day average calories vs target. Verdict: protein hit on N of 7 days.
    - Weight trend overlaid, so intake vs trend is visible.

@@ -4,7 +4,7 @@ The current state is in `STATUS_latest.md`. The plan is in `FEATURES_TO_ADD.md`.
 
 ## Sprint tracker
 
-**Green-lit sprint:** Sprint 1
+**Green-lit sprint:** Sprint 2
 
 ### Sprint 0 — Panel v3 visual upgrade ✅ 8 Dec 2026
 Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_style`
@@ -20,7 +20,7 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] Brand mark, plus PWA icons at 192, 512 and maskable
 - [x] Desktop and 360px check, build passes, pushed
 
-### Sprint 1 — Race prep ⬜ waiting for green light
+### Sprint 1 — Race prep ✅ 9 Dec 2026 (⏸ items carried forward)
 - [x] Supabase keep-alive diagnosed and fixed
 - [x] Event finder: Tier A aggregators (RacesIndia ×13 sports, Zen Mountain, IndiaRunning, Eventzalley), daily cron, dedupe
 - [x] Event finder: Tier B organisers (Bergman, Tigerman, NEB, IRONMAN, Audax/BRM, HCL Cyclothon, OWSA…) + Tier C discovery queue
@@ -29,10 +29,25 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] Strava link (built, switched on later)
 - [x] Readiness score
 - ⏸ AI race-prep coach: ON HOLD, see "Checkpoint: AI Coach" below (not a task for /next)
-- [ ] Zepp → Afterburner import
+- ⏸ Zepp → Afterburner import: ON HOLD until Flash shares a Zepp export ZIP (not a task for /next)
 
-### Sprint 2 — Phone app ⬜ later
-Decide after Sprint 1 whether the installable website already covers it.
+### Sprint 2 — Android app (Kotlin + Jetpack Compose) ⬜ green-lit 9 Dec 2026
+Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked 👤 are Flash's own tasks: `/next` stops and gives step-by-step instructions.
+- [ ] Panel numbers as SQL: move the Panel's maths (streaks, week vs last week, weight average, sleep, running) into a `get_panel` RPC. The website switches to it with **no visual change**, so the app can reuse it
+- [ ] `android/` project: Gradle, Kotlin + Compose, `:core` module (pure Kotlin, no Android imports) + `:app` module, `design/tokens.json` → Compose theme, Cascadia Mono, brand-mark icon. Runs on Flash's phone over USB
+- [ ] Google sign-in (Credential Manager → Supabase), session in encrypted storage, signed-in home screen
+- [ ] Quick log: wake, sleep, weight, blocker, activity → same tables as the website
+- [ ] Encrypted offline queue + sync when back online
+- [ ] 👤 Play Console account ($25) + Health Connect declaration filed (approval takes ~2–3 weeks, so do it early)
+- [ ] Health Connect: permissions screen (explain before asking), first import incl. history
+- [ ] Hourly background sync: WorkManager + Changes API + dedupe vs manual entries
+- [ ] Progress views: HUD strip, streak grid, weight, running, cycling, sleep, readiness, all from SQL RPCs
+- [ ] Races + Updates tab in the app
+- [ ] Export all (CSV/JSON) + Delete my account and data (in-app + web link)
+- [ ] Optional fingerprint/face app lock
+- [ ] Website `/privacy` page + Play data safety form + store listing
+- [ ] 👤 Closed test: 12+ testers for 14 days → apply for production
+- ⏸ Zepp share into the app: waits for Zepp export samples
 
 ### ⏸ Checkpoint: AI Coach (before Sprint 3), on hold, Flash decides later
 Not a task list for `/next`. Decisions pending (details in FEATURES_TO_ADD.md → "Checkpoint: AI Coach"):
