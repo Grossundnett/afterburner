@@ -27,7 +27,7 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] `/races` page: filters, "Target this race", "Interested", New badges
 - [x] Updates tab (`/updates`): in-app event updates with nav badge, no push notifications
 - [x] Strava link (built, switched on later)
-- [ ] Readiness score
+- [x] Readiness score
 - [ ] AI race-prep coach + training plan
 - [ ] Zepp → Afterburner import
 

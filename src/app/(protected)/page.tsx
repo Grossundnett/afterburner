@@ -82,7 +82,7 @@ export default async function Panel() {
   const activities = activitiesRes.data;
   const days = daysRes.data;
 
-  // Targeted race for the HUD card
+  // Targeted race + readiness for the HUD card
   const { data: targetedUserRace } = await supabase
     .from("user_races")
     .select("race_id")
@@ -108,6 +108,24 @@ export default async function Panel() {
             (1000 * 60 * 60 * 24),
         )
       : null;
+
+  const { data: readinessRaw } = await supabase.rpc("get_readiness", {
+    p_today: today,
+  });
+  const readiness = readinessRaw as {
+    has_target: boolean;
+    race_name?: string;
+    race_date?: string;
+    needs_distances?: boolean;
+    overall?: number;
+    weeks_left?: number | null;
+    verdict?: string;
+    verdict_text?: string;
+    disciplines?: Record<
+      string,
+      { score: number; longest_m: number; leg_m: number; weekly_vol_m: number }
+    >;
+  } | null;
 
   const minutesByDate = new Map<string, number>();
   // Separate from minutesByDate: duration is optional on an activity (a gym
@@ -217,6 +235,82 @@ export default async function Panel() {
                   <p className="glow-text mt-2 font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
                     {targetDaysAway}
                     <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> days away</span>
+                  </p>
+                )}
+
+                {/* Readiness score */}
+                {readiness?.has_target && !readiness.needs_distances && readiness.overall != null && (
+                  <>
+                    <div className="mt-3 flex items-center gap-2">
+                      <span className="font-mono text-[13px] text-text-muted">readiness</span>
+                      <span
+                        className="font-mono text-[18px] font-semibold"
+                        style={{ color: `var(--${readiness.verdict ?? "warn"})` }}
+                      >
+                        {readiness.overall}/100
+                      </span>
+                    </div>
+
+                    {/* Progress bar */}
+                    <div
+                      className="mt-1.5 h-[6px] w-full overflow-hidden rounded-full"
+                      style={{ background: "var(--surface-2)" }}
+                    >
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.min(100, readiness.overall)}%`,
+                          background: `linear-gradient(90deg, color-mix(in srgb, var(--signal) 50%, transparent), var(--signal))`,
+                          boxShadow: "0 0 8px color-mix(in srgb, var(--signal) 50%, transparent)",
+                        }}
+                      />
+                    </div>
+
+                    {/* Per-discipline breakdown */}
+                    {readiness.disciplines && (
+                      <p className="mt-2 font-mono text-[12px] tracking-wide">
+                        {readiness.disciplines.swim != null && (
+                          <span style={{ color: "var(--sport-swim, #4ECDC4)" }}>
+                            SWIM {readiness.disciplines.swim.score}%
+                          </span>
+                        )}
+                        {readiness.disciplines.swim != null && readiness.disciplines.bike != null && (
+                          <span className="text-text-muted">{"  "}</span>
+                        )}
+                        {readiness.disciplines.bike != null && (
+                          <span style={{ color: "var(--sport-cycling, #2DB1FF)" }}>
+                            BIKE {readiness.disciplines.bike.score}%
+                          </span>
+                        )}
+                        {(readiness.disciplines.swim != null || readiness.disciplines.bike != null) &&
+                          readiness.disciplines.run != null && (
+                          <span className="text-text-muted">{"  "}</span>
+                        )}
+                        {readiness.disciplines.run != null && (
+                          <span style={{ color: "var(--sport-run, #A3E635)" }}>
+                            RUN {readiness.disciplines.run.score}%
+                          </span>
+                        )}
+                      </p>
+                    )}
+
+                    {/* Verdict */}
+                    {readiness.verdict_text && (
+                      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-text-muted">
+                        <span
+                          aria-hidden="true"
+                          className="inline-block h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: `var(--${readiness.verdict ?? "warn"})` }}
+                        />
+                        {readiness.verdict_text}
+                      </p>
+                    )}
+                  </>
+                )}
+
+                {readiness?.has_target && readiness.needs_distances && (
+                  <p className="mt-2 text-[13px] text-text-muted">
+                    Set race distances to see readiness score.
                   </p>
                 )}
               </>

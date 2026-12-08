@@ -3,6 +3,7 @@ import { formatDate, todayIn } from "@/lib/dates";
 import type { Database } from "@/lib/database.types";
 import { RaceFilters } from "./race-filters";
 import { RaceActions } from "./race-actions";
+import { RaceLegsForm } from "./race-legs-form";
 
 export default async function RacesPage({
   searchParams,
@@ -269,6 +270,15 @@ export default async function RacesPage({
                     isTarget={isTarget}
                   />
                 </div>
+
+                {isTarget && (
+                  <RaceLegsForm
+                    raceId={race.id}
+                    swimM={race.swim_m}
+                    bikeM={race.bike_m}
+                    runM={race.run_m}
+                  />
+                )}
               </div>
             );
           })}

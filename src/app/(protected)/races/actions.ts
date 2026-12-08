@@ -56,3 +56,21 @@ export async function unfollowRace(raceId: string) {
   revalidatePath("/races");
   revalidatePath("/");
 }
+
+export async function setRaceLegs(
+  raceId: string,
+  swimM: number | null,
+  bikeM: number | null,
+  runM: number | null,
+) {
+  await requireUser();
+  const supabase = await createClient();
+
+  await supabase
+    .from("races")
+    .update({ swim_m: swimM, bike_m: bikeM, run_m: runM })
+    .eq("id", raceId);
+
+  revalidatePath("/races");
+  revalidatePath("/");
+}

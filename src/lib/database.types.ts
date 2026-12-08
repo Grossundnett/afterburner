@@ -520,6 +520,9 @@ export type Database = {
           priority: Database["public"]["Enums"]["race_priority"]
           gone: boolean
           verified: boolean
+          swim_m: number | null
+          bike_m: number | null
+          run_m: number | null
           created_at: string
           updated_at: string
         }
@@ -540,6 +543,9 @@ export type Database = {
           priority?: Database["public"]["Enums"]["race_priority"]
           gone?: boolean
           verified?: boolean
+          swim_m?: number | null
+          bike_m?: number | null
+          run_m?: number | null
           created_at?: string
           updated_at?: string
         }
@@ -560,6 +566,9 @@ export type Database = {
           priority?: Database["public"]["Enums"]["race_priority"]
           gone?: boolean
           verified?: boolean
+          swim_m?: number | null
+          bike_m?: number | null
+          run_m?: number | null
           created_at?: string
           updated_at?: string
         }
@@ -709,6 +718,10 @@ export type Database = {
       seed_default_sports: { Args: { target: string }; Returns: undefined }
       seed_default_spend_categories: { Args: { target: string }; Returns: undefined }
       get_dashboard: { Args: { p_today: string }; Returns: Json }
+      get_readiness: {
+        Args: { p_today: string }
+        Returns: Json
+      }
       get_updates: {
         Args: { p_unseen_only?: boolean; p_include_p3?: boolean }
         Returns: {
