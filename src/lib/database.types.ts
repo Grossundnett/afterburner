@@ -629,6 +629,42 @@ export type Database = {
           },
         ]
       }
+      scrape_runs: {
+        Row: {
+          id: string
+          ran_at: string
+          credits_used: number
+          pages_scraped: number
+          searches: number
+          events_found: number
+          errors: number
+          skipped_sources: string[]
+          notes: string | null
+        }
+        Insert: {
+          id?: string
+          ran_at?: string
+          credits_used?: number
+          pages_scraped?: number
+          searches?: number
+          events_found?: number
+          errors?: number
+          skipped_sources?: string[]
+          notes?: string | null
+        }
+        Update: {
+          id?: string
+          ran_at?: string
+          credits_used?: number
+          pages_scraped?: number
+          searches?: number
+          events_found?: number
+          errors?: number
+          skipped_sources?: string[]
+          notes?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -1,15 +1,22 @@
+import "server-only";
+
 import { NextResponse } from "next/server";
 import FirecrawlApp from "@mendable/firecrawl-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   ALL_SOURCES,
+  DISCOVERY_QUERIES,
+  DISCOVERY_CREDITS,
+  MONTHLY_CREDIT_LIMIT,
   inferSport,
+  inferSportFromQuery,
   classifyPriority,
+  isoWeekNumber,
   type RaceSource,
 } from "@/lib/race-sources";
 
 export const runtime = "nodejs";
-export const maxDuration = 300; // 5 min max for Vercel cron
+export const maxDuration = 300;
 
 interface ExtractedEvent {
   name: string;
@@ -81,38 +88,167 @@ export async function GET(request: Request) {
   });
   const db = createAdminClient();
 
-  // Heartbeat: keep Supabase alive as a second safety net
   await db.rpc("ping");
 
-  const isMonday = new Date().getUTCDay() === 1;
-  const sources = ALL_SOURCES.filter(
-    (s) => s.schedule === "daily" || (s.schedule === "weekly" && isMonday),
+  const now = new Date();
+  const week = isoWeekNumber(now);
+  const isEvenWeek = week % 2 === 0;
+
+  // Budget check: sum credits used this calendar month
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  const { data: monthRows } = await db
+    .from("scrape_runs")
+    .select("credits_used")
+    .gte("ran_at", monthStart);
+
+  const monthCredits = (monthRows ?? []).reduce(
+    (sum, r) => sum + (r.credits_used ?? 0),
+    0,
   );
 
-  const results: { source: string; url: string; found: number; error?: string }[] = [];
+  if (monthCredits >= MONTHLY_CREDIT_LIMIT) {
+    return NextResponse.json({
+      ok: true,
+      skipped: "Monthly credit limit reached",
+      monthCredits,
+      limit: MONTHLY_CREDIT_LIMIT,
+    });
+  }
 
+  const budgetLeft = MONTHLY_CREDIT_LIMIT - monthCredits;
+
+  // Pick sources for this run
+  const sources = ALL_SOURCES.filter((s) => {
+    if (s.schedule === "weekly") return true;
+    if (s.schedule === "biweekly") return isEvenWeek;
+    return false;
+  });
+
+  let creditsUsed = 0;
+  let pagesScraped = 0;
+  let searchesRun = 0;
+  let eventsFound = 0;
+  let errorCount = 0;
+  const skippedSources: string[] = [];
+  const details: { source: string; url: string; found: number; error?: string }[] = [];
+
+  // --- Phase 1: Scrape known sources (5 credits per page) ---
   for (const source of sources) {
+    if (creditsUsed + source.credits > budgetLeft) {
+      skippedSources.push(source.name);
+      continue;
+    }
+
     for (const url of source.urls) {
+      if (creditsUsed + 5 > budgetLeft) {
+        skippedSources.push(`${source.name}:partial`);
+        break;
+      }
+
       try {
         const events = await scrapeUrl(firecrawl, url, source);
         const count = await upsertEvents(db, events, source.name, url);
-        results.push({ source: source.name, url, found: count });
+        creditsUsed += 5;
+        pagesScraped++;
+        eventsFound += count;
+        details.push({ source: source.name, url, found: count });
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        results.push({ source: source.name, url, found: 0, error: msg });
+        errorCount++;
+        details.push({ source: source.name, url, found: 0, error: msg });
       }
     }
   }
 
-  // Mark races as "gone" if none of their sources have been seen recently
+  // --- Phase 2: Discovery searches (2 credits per query, snippet-only) ---
+  if (creditsUsed + DISCOVERY_CREDITS <= budgetLeft) {
+    for (const query of DISCOVERY_QUERIES) {
+      if (creditsUsed + 2 > budgetLeft) break;
+
+      try {
+        const results = await firecrawl.search(query, { limit: 5 });
+        const items = (results?.web ?? []) as {
+          title?: string;
+          url?: string;
+          description?: string;
+        }[];
+        creditsUsed += 2;
+        searchesRun++;
+
+        for (const item of items) {
+          if (!item.title || !item.url) continue;
+
+          const name = item.title.trim();
+          const sport = inferSportFromQuery(query);
+          const priority = classifyPriority(sport, name);
+
+          const { data: existing } = await db
+            .from("races")
+            .select("id")
+            .eq("name", name)
+            .limit(1)
+            .maybeSingle();
+
+          if (existing) continue;
+
+          const { data: race } = await db
+            .from("races")
+            .insert({
+              name,
+              sport: sport as never,
+              priority: priority as never,
+              registration_url: item.url,
+              verified: false,
+              gone: false,
+            })
+            .select("id")
+            .single();
+
+          if (race) {
+            await db.from("race_sources").insert({
+              race_id: race.id,
+              source: "discovery",
+              source_url: item.url,
+            });
+            eventsFound++;
+          }
+        }
+      } catch {
+        errorCount++;
+      }
+    }
+  } else {
+    skippedSources.push("discovery");
+  }
+
+  // Mark races as "gone" if none of their sources have been seen in 14 days
   await markGoneRaces(db);
+
+  // Log this run
+  await db.from("scrape_runs").insert({
+    credits_used: creditsUsed,
+    pages_scraped: pagesScraped,
+    searches: searchesRun,
+    events_found: eventsFound,
+    errors: errorCount,
+    skipped_sources: skippedSources,
+    notes: isEvenWeek
+      ? `Week ${week} (even — includes Tier B)`
+      : `Week ${week} (odd — Tier A + discovery only)`,
+  });
 
   return NextResponse.json({
     ok: true,
-    scraped: results.length,
-    totalFound: results.reduce((s, r) => s + r.found, 0),
-    errors: results.filter((r) => r.error).length,
-    results,
+    week,
+    isEvenWeek,
+    creditsUsed,
+    monthCredits: monthCredits + creditsUsed,
+    pagesScraped,
+    searchesRun,
+    eventsFound,
+    errors: errorCount,
+    skippedSources,
+    details,
   });
 }
 
@@ -156,7 +292,6 @@ async function upsertEvents(
     const sport = event.sport ?? "other";
     const priority = classifyPriority(sport, event.name);
 
-    // Upsert race — match on (name, date, city)
     const { data: race, error: raceErr } = await db
       .from("races")
       .upsert(
@@ -184,7 +319,6 @@ async function upsertEvents(
 
     if (raceErr || !race) continue;
 
-    // Upsert race_source
     await db.from("race_sources").upsert(
       {
         race_id: race.id,
@@ -203,7 +337,6 @@ async function upsertEvents(
 }
 
 async function markGoneRaces(db: ReturnType<typeof createAdminClient>) {
-  // A race is "gone" if none of its sources have been seen in 14 days
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - 14);
 
