@@ -55,7 +55,11 @@ project shipping.
 - Server Components by default. `"use client"` only where interactivity requires
   it.
 - Secrets live in env vars. Never commit `.env.local`. Never send a
-  `service_role` key to the browser.
+  secret key to the browser.
+- `SUPABASE_SECRET_KEY` (the `sb_secret_` key) is allowed ONLY in
+  server-only cron routes that `import "server-only"` and reject
+  requests without `Authorization: Bearer ${CRON_SECRET}`. Everywhere
+  else uses RLS with the user's session via the publishable key.
 - Store distance in metres and duration in seconds. Convert at the UI boundary
   only.
 - Zero is not blank, except where zero is impossible. Distance, duration and
