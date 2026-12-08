@@ -484,6 +484,151 @@ export type Database = {
         }
         Relationships: []
       }
+      heartbeat: {
+        Row: {
+          id: boolean
+          last_ping: string
+        }
+        Insert: {
+          id?: boolean
+          last_ping?: string
+        }
+        Update: {
+          id?: boolean
+          last_ping?: string
+        }
+        Relationships: []
+      }
+      races: {
+        Row: {
+          id: string
+          name: string
+          sport: Database["public"]["Enums"]["race_sport"]
+          distance: string | null
+          date: string | null
+          date_end: string | null
+          city: string | null
+          state: string | null
+          venue: string | null
+          registration_url: string | null
+          price: string | null
+          deadline: string | null
+          early_bird_deadline: string | null
+          priority: Database["public"]["Enums"]["race_priority"]
+          gone: boolean
+          verified: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          sport: Database["public"]["Enums"]["race_sport"]
+          distance?: string | null
+          date?: string | null
+          date_end?: string | null
+          city?: string | null
+          state?: string | null
+          venue?: string | null
+          registration_url?: string | null
+          price?: string | null
+          deadline?: string | null
+          early_bird_deadline?: string | null
+          priority?: Database["public"]["Enums"]["race_priority"]
+          gone?: boolean
+          verified?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          sport?: Database["public"]["Enums"]["race_sport"]
+          distance?: string | null
+          date?: string | null
+          date_end?: string | null
+          city?: string | null
+          state?: string | null
+          venue?: string | null
+          registration_url?: string | null
+          price?: string | null
+          deadline?: string | null
+          early_bird_deadline?: string | null
+          priority?: Database["public"]["Enums"]["race_priority"]
+          gone?: boolean
+          verified?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      race_sources: {
+        Row: {
+          id: string
+          race_id: string
+          source: string
+          source_url: string | null
+          registration_url: string | null
+          last_seen: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          race_id: string
+          source: string
+          source_url?: string | null
+          registration_url?: string | null
+          last_seen?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          race_id?: string
+          source?: string
+          source_url?: string | null
+          registration_url?: string | null
+          last_seen?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "race_sources_race_id_fkey"
+            columns: ["race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_races: {
+        Row: {
+          user_id: string
+          race_id: string
+          status: string
+          created_at: string
+        }
+        Insert: {
+          user_id: string
+          race_id: string
+          status: string
+          created_at?: string
+        }
+        Update: {
+          user_id?: string
+          race_id?: string
+          status?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_races_race_id_fkey"
+            columns: ["race_id"]
+            isOneToOne: false
+            referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -492,9 +637,24 @@ export type Database = {
       seed_default_sports: { Args: { target: string }; Returns: undefined }
       seed_default_spend_categories: { Args: { target: string }; Returns: undefined }
       get_dashboard: { Args: { p_today: string }; Returns: Json }
+      ping: { Args: Record<string, never>; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      race_sport:
+        | "triathlon"
+        | "duathlon"
+        | "aquathlon"
+        | "open-water-swimming"
+        | "cycling"
+        | "gravel-cycling"
+        | "mountain-biking"
+        | "run"
+        | "trail-running"
+        | "hybrid"
+        | "obstacle-racing"
+        | "adventure-racing"
+        | "other"
+      race_priority: "p1" | "p2" | "p3"
     }
     CompositeTypes: {
       [_ in never]: never
