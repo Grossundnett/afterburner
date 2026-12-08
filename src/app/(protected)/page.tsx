@@ -35,31 +35,52 @@ export default async function Panel() {
   const today = todayIn(profile?.timezone ?? "UTC");
   const from = addDays(today, -(WINDOW_DAYS - 1));
 
-  const [{ data: metrics }, { data: activities }, { data: days }] =
-    await Promise.all([
-      supabase
-        .from("body_metrics")
-        .select("date, weight_kg")
-        .eq("user_id", userId)
-        .not("weight_kg", "is", null)
-        .gte("date", from)
-        .lte("date", today)
-        .order("date", { ascending: true }),
-      supabase
-        .from("activities")
-        .select("date, duration_s, sport, distance_m, avg_pace_s_per_km")
-        .eq("user_id", userId)
-        .gte("date", from)
-        .lte("date", today)
-        .order("date", { ascending: true }),
-      supabase
-        .from("days")
-        .select("date, wake_time, sleep_time, blocker_code")
-        .eq("user_id", userId)
-        .gte("date", from)
-        .lte("date", today)
-        .order("date", { ascending: true }),
-    ]);
+  const [metricsRes, activitiesRes, daysRes] = await Promise.all([
+    supabase
+      .from("body_metrics")
+      .select("date, weight_kg")
+      .eq("user_id", userId)
+      .not("weight_kg", "is", null)
+      .gte("date", from)
+      .lte("date", today)
+      .order("date", { ascending: true }),
+    supabase
+      .from("activities")
+      .select("date, duration_s, sport, distance_m, avg_pace_s_per_km")
+      .eq("user_id", userId)
+      .gte("date", from)
+      .lte("date", today)
+      .order("date", { ascending: true }),
+    supabase
+      .from("days")
+      .select("date, wake_time, sleep_time, blocker_code")
+      .eq("user_id", userId)
+      .gte("date", from)
+      .lte("date", today)
+      .order("date", { ascending: true }),
+  ]);
+
+  const dbError = metricsRes.error || activitiesRes.error || daysRes.error;
+  if (dbError) {
+    return (
+      <main className="flex flex-1 items-center justify-center p-6">
+        <div className="card max-w-md text-center" style={{ "--accent": "var(--bad)" } as React.CSSProperties}>
+          <p className="card-title">Database unreachable</p>
+          <p className="mt-3 text-[13px] text-text-muted">
+            Supabase returned an error. The project may be paused — check the
+            Supabase dashboard and restore it if needed.
+          </p>
+          <p className="mt-2 font-mono text-[11px] leading-relaxed text-text-muted/60">
+            {dbError.message}
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const metrics = metricsRes.data;
+  const activities = activitiesRes.data;
+  const days = daysRes.data;
 
   const minutesByDate = new Map<string, number>();
   // Separate from minutesByDate: duration is optional on an activity (a gym

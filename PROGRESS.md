@@ -4,6 +4,8 @@ The current state is in `STATUS_latest.md`. The plan is in `FEATURES_TO_ADD.md`.
 
 ## Sprint tracker
 
+**Green-lit sprint:** Sprint 1
+
 ### Sprint 0 — Panel v3 visual upgrade ✅ 8 Dec 2026
 Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_style`
 
@@ -19,7 +21,7 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] Desktop and 360px check, build passes, pushed
 
 ### Sprint 1 — Race prep ⬜ waiting for green light
-- [ ] Supabase keep-alive diagnosed and fixed
+- [x] Supabase keep-alive diagnosed and fixed
 - [ ] Race finder (Bergman + NextLap scraper, daily cron)
 - [ ] `/races` page + "Target this race"
 - [ ] Strava link (built, switched on later)
@@ -29,6 +31,16 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 
 ### Sprint 2 — Phone app ⬜ later
 Decide after Sprint 1 whether the installable website already covers it.
+
+### Sprint 3 — Calorie & protein tracker ⬜ later
+- [ ] Targets (calories + protein) and the `foods` / `food_logs` / `nutrition_targets` tables
+- [ ] IFCT 2017 food list + My foods + portion presets
+- [ ] Quick log: recent, favourites, same-as-yesterday (app + web)
+- [ ] Barcode lookup (Open Food Facts)
+- [ ] Food memory: most-eaten foods, usual portions, time-of-day ranking (`food_stats`)
+- [ ] Panel nutrition card (7-day average, protein days, weight overlay) + top-10 foods view
+- [ ] AI nutrition coach (shared with the race coach, numbers computed in code)
+- [ ] Photo log via Claude (optional)
 
 ---
 
