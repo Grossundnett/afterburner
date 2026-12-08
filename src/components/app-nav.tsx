@@ -6,15 +6,16 @@ import { usePathname } from "next/navigation";
 import { signOut } from "@/app/auth/actions";
 import { BrandMark } from "@/components/brand-mark";
 
-type NavProps = { email?: string };
+type NavProps = { email?: string; updatesBadge?: number };
 
 const NAV_LINKS = [
   { href: "/", label: "Panel", Icon: GridIcon },
   { href: "/days", label: "Days", Icon: CalendarIcon },
   { href: "/races", label: "Events", Icon: FlagIcon },
+  { href: "/updates", label: "Updates", Icon: BellIcon },
 ] as const;
 
-export function AppNav({ email }: NavProps) {
+export function AppNav({ email, updatesBadge = 0 }: NavProps) {
   const pathname = usePathname();
 
   function active(href: string) {
@@ -65,6 +66,17 @@ export function AppNav({ email }: NavProps) {
               )}
               <Icon className="h-4 w-4 shrink-0" />
               {label}
+              {href === "/updates" && updatesBadge > 0 && (
+                <span
+                  className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-bold leading-none"
+                  style={{
+                    background: "var(--signal)",
+                    color: "#120600",
+                  }}
+                >
+                  {updatesBadge > 99 ? "99+" : updatesBadge}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
@@ -113,7 +125,7 @@ export function AppNav({ email }: NavProps) {
           <Link
             key={href}
             href={href}
-            className={`flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] transition-colors ${
+            className={`relative flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] transition-colors ${
               active(href) ? "glow-text text-text" : "text-text-muted"
             }`}
           >
@@ -121,6 +133,17 @@ export function AppNav({ email }: NavProps) {
               className={`h-5 w-5 ${active(href) ? "text-accent" : ""}`}
             />
             {label}
+            {href === "/updates" && updatesBadge > 0 && (
+              <span
+                className="absolute top-[4px] right-[12px] flex h-[14px] min-w-[14px] items-center justify-center rounded-full px-0.5 font-mono text-[9px] font-bold leading-none"
+                style={{
+                  background: "var(--signal)",
+                  color: "#120600",
+                }}
+              >
+                {updatesBadge > 99 ? "99+" : updatesBadge}
+              </span>
+            )}
           </Link>
         ))}
 
@@ -215,6 +238,24 @@ function FlagIcon({ className }: { className?: string }) {
     >
       <line x1="3" y1="2" x2="3" y2="14" />
       <path d="M3 2.5 C5 1 8 4 13 2.5 L13 9.5 C8 11 5 8 3 9.5" fill="currentColor" fillOpacity="0.15" />
+    </svg>
+  );
+}
+
+function BellIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 6.5a4 4 0 0 1 8 0c0 2 1 3.5 1.5 4.5H2.5C3 10 4 8.5 4 6.5Z" />
+      <path d="M6.5 11v.5a1.5 1.5 0 0 0 3 0V11" />
     </svg>
   );
 }

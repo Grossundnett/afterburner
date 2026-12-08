@@ -361,6 +361,7 @@ export type Database = {
           display_name: string | null
           height_cm: number | null
           id: string
+          last_seen_updates_at: string
           timezone: string
           wake_target: string
         }
@@ -369,6 +370,7 @@ export type Database = {
           display_name?: string | null
           height_cm?: number | null
           id: string
+          last_seen_updates_at?: string
           timezone?: string
           wake_target?: string
         }
@@ -377,6 +379,7 @@ export type Database = {
           display_name?: string | null
           height_cm?: number | null
           id?: string
+          last_seen_updates_at?: string
           timezone?: string
           wake_target?: string
         }
@@ -673,6 +676,19 @@ export type Database = {
       seed_default_sports: { Args: { target: string }; Returns: undefined }
       seed_default_spend_categories: { Args: { target: string }; Returns: undefined }
       get_dashboard: { Args: { p_today: string }; Returns: Json }
+      get_updates: {
+        Args: { p_unseen_only?: boolean; p_include_p3?: boolean }
+        Returns: {
+          race_id: string
+          race_name: string
+          sport: Database["public"]["Enums"]["race_sport"]
+          priority: Database["public"]["Enums"]["race_priority"]
+          kind: string
+          occurs_at: string
+          race_date: string | null
+          city: string | null
+        }[]
+      }
       ping: { Args: Record<string, never>; Returns: string }
     }
     Enums: {

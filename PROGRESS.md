@@ -25,7 +25,7 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - [x] Event finder: Tier A aggregators (RacesIndia ×13 sports, Zen Mountain, IndiaRunning, Eventzalley), daily cron, dedupe
 - [x] Event finder: Tier B organisers (Bergman, Tigerman, NEB, IRONMAN, Audax/BRM, HCL Cyclothon, OWSA…) + Tier C discovery queue
 - [x] `/races` page: filters, "Target this race", "Interested", New badges
-- [ ] Event alerts: Web Push + weekly digest, per-priority settings, quiet hours
+- [x] Updates tab (`/updates`): in-app event updates with nav badge, no push notifications
 - [ ] Strava link (built, switched on later)
 - [ ] Readiness score
 - [ ] AI race-prep coach + training plan
