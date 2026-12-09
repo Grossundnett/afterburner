@@ -32,13 +32,15 @@ Reference: `documentation/design/panel_v3_mockup.html` · rules: `/afterburner_s
 - ⏸ Zepp → Afterburner import: ON HOLD until Flash shares a Zepp export ZIP (not a task for /next)
 
 ### Sprint 2 — Android app (Kotlin + Jetpack Compose) ⬜ green-lit 9 Dec 2026
-Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked 👤 are Flash's own tasks: `/next` stops and gives step-by-step instructions.
-- [ ] Panel numbers as SQL: move the Panel's maths (streaks, week vs last week, weight average, sleep, running) into a `get_panel` RPC. The website switches to it with **no visual change**, so the app can reuse it
-- [ ] `android/` project: Gradle, Kotlin + Compose, `:core` module (pure Kotlin, no Android imports) + `:app` module, `design/tokens.json` → Compose theme, Cascadia Mono, brand-mark icon. Runs on Flash's phone over USB
+Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked 👤 are Flash's own tasks: `/next` stops and gives step-by-step instructions. **Development happens on the emulator. Flash's phone only gets the app through the Play Store internal testing track, never APK side-loading.**
+- [x] Panel numbers as SQL: move the Panel's maths (streaks, week vs last week, weight average, sleep, running) into a `get_panel` RPC. The website switches to it with **no visual change**, so the app can reuse it
+- [ ] ⏳ WAITING ON FLASH: Run `supabase/RUN_IN_THE_MORNING.md` steps 1–3 in the SQL Editor (adds goal_weight columns to profiles, sets 64–66 kg, replaces panel_weight function). Code is ready: migration 0026, WeightTrend reads goal from panel data, Settings page has goal weight editor
+- [ ] `android/` project: Gradle, Kotlin + Compose, `:core` module (pure Kotlin, no Android imports) + `:app` module, `design/tokens.json` → Compose theme, Cascadia Mono, brand-mark icon. Runs on the emulator
 - [ ] Google sign-in (Credential Manager → Supabase), session in encrypted storage, signed-in home screen
+- [ ] 👤 Play Console account ($25, identity check can take a few days) + **internal testing track**: Flash installs the app on his phone from the Play Store, never by side-loading APK files. File the Health Connect declaration here too (approval takes ~2–3 weeks)
+- [ ] Release build uploaded to internal testing and installed on Flash's phone from the Play Store
 - [ ] Quick log: wake, sleep, weight, blocker, activity → same tables as the website
 - [ ] Encrypted offline queue + sync when back online
-- [ ] 👤 Play Console account ($25) + Health Connect declaration filed (approval takes ~2–3 weeks, so do it early)
 - [ ] Health Connect: permissions screen (explain before asking), first import incl. history
 - [ ] Hourly background sync: WorkManager + Changes API + dedupe vs manual entries
 - [ ] Progress views: HUD strip, streak grid, weight, running, cycling, sleep, readiness, all from SQL RPCs

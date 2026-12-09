@@ -12,16 +12,22 @@ import { Verdict, statusColor, type Status } from "./verdict";
 const WIDTH = 320;
 const HEIGHT = 80;
 const MAX_GAP_DAYS = 7;
-const GOAL_KG = 60;
-/** Need at least this many days of trend to trust a projected rate. */
 const MIN_TREND_DAYS = 14;
+
+interface WeightGoal {
+  goal_kg: number;
+  goal_min_kg: number | null;
+  goal_max_kg: number | null;
+}
 
 export function WeightTrend({
   points,
   today,
+  goal,
 }: {
   points: readonly SeriesPoint[];
   today: string;
+  goal: WeightGoal;
 }) {
   const scale = buildScale(points, WIDTH, HEIGHT, { endDate: today });
 
@@ -36,6 +42,9 @@ export function WeightTrend({
     );
   }
 
+  const GOAL_KG = goal.goal_kg;
+  const hasRange = goal.goal_min_kg != null && goal.goal_max_kg != null;
+
   const latest = points[points.length - 1];
   const earliest = points[0];
   const change = latest.value - earliest.value;
@@ -44,9 +53,6 @@ export function WeightTrend({
   const maSegments = splitOnGaps(ma, MAX_GAP_DAYS);
   const rawSegments = splitOnGaps(points, MAX_GAP_DAYS);
 
-  // Trend rate from the moving average over its trailing MIN_TREND_DAYS,
-  // so one noisy weigh-in can't swing the projection — only the sustained
-  // direction can.
   const windowStart = addDays(latest.date, -(MIN_TREND_DAYS - 1));
   const trendPoints = ma.filter((p) => p.date >= windowStart);
   const trendFirst = trendPoints[0];
@@ -56,8 +62,19 @@ export function WeightTrend({
       ? (latest.value - trendFirst.value) / trendSpanDays
       : 0;
 
-  const distanceToGoal = GOAL_KG - latest.value;
-  const atGoal = Math.abs(distanceToGoal) < 0.2;
+  const atGoal = hasRange
+    ? latest.value >= goal.goal_min_kg! && latest.value <= goal.goal_max_kg!
+    : Math.abs(GOAL_KG - latest.value) < 0.2;
+
+  let distanceToGoal: number;
+  if (hasRange) {
+    if (latest.value < goal.goal_min_kg!) distanceToGoal = goal.goal_min_kg! - latest.value;
+    else if (latest.value > goal.goal_max_kg!) distanceToGoal = goal.goal_max_kg! - latest.value;
+    else distanceToGoal = 0;
+  } else {
+    distanceToGoal = GOAL_KG - latest.value;
+  }
+
   const movingToward = distanceToGoal === 0 || Math.sign(rate) === Math.sign(distanceToGoal);
   const daysToGoal =
     !atGoal && movingToward && rate !== 0 ? distanceToGoal / rate : null;
@@ -69,6 +86,10 @@ export function WeightTrend({
 
   const enoughTrendData = trendSpanDays >= MIN_TREND_DAYS;
 
+  const goalLabel = hasRange
+    ? `${goal.goal_min_kg}–${goal.goal_max_kg} kg`
+    : `${GOAL_KG} kg`;
+
   const status: Status = atGoal
     ? "good"
     : !enoughTrendData
@@ -79,24 +100,23 @@ export function WeightTrend({
           ? "warn"
           : "bad";
   const sentence = atGoal
-    ? `At your ${GOAL_KG}kg goal.`
+    ? `In your ${goalLabel} goal range.`
     : !enoughTrendData
       ? "Not enough recent data to project a trend."
       : canProject
-        ? `At this rate: ${GOAL_KG}kg by ${formatDate(projectedDate!, "row")}.`
+        ? `At this rate: ${goalLabel} by ${formatDate(projectedDate!, "row")}.`
         : movingToward
-          ? `Trending toward ${GOAL_KG}kg, but too slowly to project a date yet.`
-          : `Trending away from your ${GOAL_KG}kg goal.`;
+          ? `Trending toward ${goalLabel}, but too slowly to project a date yet.`
+          : `Trending away from your ${goalLabel} goal.`;
 
-  // Chart's x/y domain must cover the projection point too, or the dashed
-  // line and goal marker would be drawn off the edge of the viewBox.
   const chartEndDate = projectedDate && projectedDate > today ? projectedDate : today;
-  const scaleWithGoal = buildScale(
-    [...points, { date: chartEndDate, value: GOAL_KG }],
-    WIDTH,
-    HEIGHT,
-    { endDate: chartEndDate },
-  )!;
+
+  const scalePoints: SeriesPoint[] = [...points, { date: chartEndDate, value: GOAL_KG }];
+  if (hasRange) {
+    scalePoints.push({ date: chartEndDate, value: goal.goal_min_kg! });
+    scalePoints.push({ date: chartEndDate, value: goal.goal_max_kg! });
+  }
+  const scaleWithGoal = buildScale(scalePoints, WIDTH, HEIGHT, { endDate: chartEndDate })!;
   const goalY = scaleWithGoal.y(GOAL_KG);
 
   return (
@@ -121,7 +141,7 @@ export function WeightTrend({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className="mt-3 w-full"
         role="img"
-        aria-label={`Weight from ${earliest.value.toFixed(1)} to ${latest.value.toFixed(1)} kg${canProject ? `, projected to reach the ${GOAL_KG}kg goal by ${formatDate(projectedDate!, "row")}` : ""}`}
+        aria-label={`Weight from ${earliest.value.toFixed(1)} to ${latest.value.toFixed(1)} kg${canProject ? `, projected to reach ${goalLabel} by ${formatDate(projectedDate!, "row")}` : ""}`}
         preserveAspectRatio="none"
       >
         <defs>
@@ -130,6 +150,18 @@ export function WeightTrend({
             <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
+
+        {/* Goal band when range is set */}
+        {hasRange && (
+          <rect
+            x={0}
+            y={scaleWithGoal.y(goal.goal_max_kg!)}
+            width={WIDTH}
+            height={Math.abs(scaleWithGoal.y(goal.goal_min_kg!) - scaleWithGoal.y(goal.goal_max_kg!))}
+            fill="var(--signal)"
+            fillOpacity="0.07"
+          />
+        )}
 
         {/* Goal line — dashed, signal amber */}
         <line
@@ -153,12 +185,12 @@ export function WeightTrend({
           goal
         </text>
 
-        {/* Gradient fill under MA — drawn before the lines so lines sit on top */}
+        {/* Gradient fill under MA */}
         {maSegments.map((seg, i) => (
           <path key={i} d={areaPath(seg, scaleWithGoal)} fill="url(#wgt-fill)" />
         ))}
 
-        {/* Raw points at 40% — the MA is the signal, raw is context */}
+        {/* Raw points at 40% */}
         {rawSegments.map((seg, i) => (
           <path
             key={i}
@@ -188,7 +220,7 @@ export function WeightTrend({
           />
         ))}
 
-        {/* Dashed projection from the latest trend point to the goal */}
+        {/* Dashed projection */}
         {canProject && (
           <line
             x1={scaleWithGoal.x(latest.date)}
@@ -202,7 +234,7 @@ export function WeightTrend({
           />
         )}
 
-        {/* Data points: surface ring behind accent dot so they read against the line */}
+        {/* Data points */}
         {points.map((p) => (
           <g key={p.date}>
             <circle

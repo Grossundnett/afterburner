@@ -359,6 +359,8 @@ export type Database = {
         Row: {
           created_at: string
           display_name: string | null
+          goal_weight_max_kg: number | null
+          goal_weight_min_kg: number | null
           height_cm: number | null
           id: string
           last_seen_updates_at: string
@@ -368,6 +370,8 @@ export type Database = {
         Insert: {
           created_at?: string
           display_name?: string | null
+          goal_weight_max_kg?: number | null
+          goal_weight_min_kg?: number | null
           height_cm?: number | null
           id: string
           last_seen_updates_at?: string
@@ -377,6 +381,8 @@ export type Database = {
         Update: {
           created_at?: string
           display_name?: string | null
+          goal_weight_max_kg?: number | null
+          goal_weight_min_kg?: number | null
           height_cm?: number | null
           id?: string
           last_seen_updates_at?: string

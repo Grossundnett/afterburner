@@ -274,7 +274,15 @@ export default async function Panel() {
         </div>
 
         {/* 3. Weight trend — full width */}
-        <WeightTrend points={weightPoints} today={today} />
+        <WeightTrend
+          points={weightPoints}
+          today={today}
+          goal={{
+            goal_kg: panel.weight.goal_kg ?? 60,
+            goal_min_kg: panel.weight.goal_min_kg ?? null,
+            goal_max_kg: panel.weight.goal_max_kg ?? null,
+          }}
+        />
 
         {/* 4. This week vs last + Sleep & wake, side by side */}
         <div className="grid grid-cols-1 gap-5 min-[900px]:grid-cols-2">

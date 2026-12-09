@@ -1,5 +1,6 @@
 import { createClient, getClaims } from "@/lib/supabase/server";
 import { stravaConfigured, stravaEnabled } from "@/lib/strava";
+import { GoalWeightCard } from "./goal-weight-card";
 import { StravaCard } from "./strava-card";
 
 export default async function SettingsPage({
@@ -22,6 +23,12 @@ export default async function SettingsPage({
   const supabase = await createClient();
   const enabled = stravaEnabled();
 
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("goal_weight_min_kg, goal_weight_max_kg")
+    .eq("id", userId)
+    .maybeSingle();
+
   const stravaToken = enabled
     ? (
         await supabase
@@ -42,9 +49,14 @@ export default async function SettingsPage({
             Settings
           </h1>
           <p className="font-mono text-[12px] uppercase tracking-[0.04em] text-text-muted">
-            Integrations
+            Profile & integrations
           </p>
         </div>
+
+        <GoalWeightCard
+          currentMin={profile?.goal_weight_min_kg ?? null}
+          currentMax={profile?.goal_weight_max_kg ?? null}
+        />
 
         {enabled && (
           <StravaCard
