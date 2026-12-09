@@ -5,23 +5,24 @@ import {
   splitOnGaps,
   type SeriesPoint,
 } from "@/lib/chart";
-import { addDays, formatDate } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 import { Verdict, type Status } from "./verdict";
 
 const WIDTH = 320;
 const LINE_H = 100;
 const BAR_H = 40;
 const MAX_GAP_DAYS = 7;
-/** Compare the last 4 weeks of pace against the 4 weeks before that. */
-const BASELINE_WINDOW_DAYS = 28;
-const HM_GOAL_S = 90 * 60; // 1:30:00
 
-type ActivityRow = {
-  date: string;
-  sport: string;
-  distance_m: number | null;
-  duration_s: number | null;
-  avg_pace_s_per_km: number | null;
+export type RunningData = {
+  has_data: boolean;
+  pace_points?: SeriesPoint[];
+  dist_points?: SeriesPoint[];
+  best_5k?: { date: string; pace: number; distance_m: number } | null;
+  best_hm?: { date: string; duration_s: number; distance_m: number } | null;
+  first_hm?: { date: string; duration_s: number; distance_m: number } | null;
+  hm_goal_s?: number;
+  recent_avg_pace?: number | null;
+  prior_avg_pace?: number | null;
 };
 
 function fmtPace(secPerKm: number): string {
@@ -38,10 +39,8 @@ function fmtTime(s: number): string {
   return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }
 
-export function RunningChart({ activities, today }: { activities: readonly ActivityRow[]; today: string }) {
-  const runs = activities.filter((a) => a.sport === "run");
-
-  if (runs.length === 0) {
+export function RunningChart({ data, today }: { data: RunningData; today: string }) {
+  if (!data.has_data) {
     return (
       <section className="card" data-sport="run">
         <p className="card-title">Running</p>
@@ -52,68 +51,29 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
     );
   }
 
-  const pacePoints: SeriesPoint[] = runs.flatMap((a) =>
-    a.avg_pace_s_per_km !== null
-      ? [{ date: a.date, value: a.avg_pace_s_per_km }]
-      : [],
-  );
+  const pacePoints = data.pace_points ?? [];
+  const distPoints = data.dist_points ?? [];
+  const best5K = data.best_5k ?? null;
 
-  const distPoints: SeriesPoint[] = runs.flatMap((a) =>
-    a.distance_m !== null
-      ? [{ date: a.date, value: a.distance_m / 1000 }]
-      : [],
-  );
-
-  // Best 5K: find the run with a distance ≥5000m and the lowest pace.
-  const candidatesFor5K = runs.filter(
-    (a) => a.distance_m !== null && a.distance_m >= 5000 && a.avg_pace_s_per_km !== null,
-  );
-  const best5K =
-    candidatesFor5K.length > 0
-      ? candidatesFor5K.reduce((best, a) =>
-          (a.avg_pace_s_per_km ?? Infinity) < (best.avg_pace_s_per_km ?? Infinity)
-            ? a
-            : best,
-        )
-      : null;
-
-  // Best HM: shortest duration from runs ≥ 21km.
-  // First HM (oldest by date) is the floor — progress is measured from where
-  // you actually started, not an arbitrary baseline.
-  const hmCandidates = runs.filter(
-    (a) => a.distance_m !== null && a.distance_m >= 21000 && a.duration_s !== null,
-  );
-  const bestHM =
-    hmCandidates.length > 0
-      ? hmCandidates.reduce((best, a) => (a.duration_s! < best.duration_s! ? a : best))
-      : null;
-  const firstHM =
-    hmCandidates.length > 0
-      ? hmCandidates.reduce((oldest, a) => (a.date < oldest.date ? a : oldest))
-      : null;
+  const bestHM = data.best_hm ?? null;
+  const firstHM = data.first_hm ?? null;
+  const HM_GOAL_S = data.hm_goal_s ?? 5400;
   const hmFloorS = firstHM?.duration_s ?? null;
   const hmRange = hmFloorS !== null ? hmFloorS - HM_GOAL_S : 1;
   const hmProgress =
     bestHM && hmFloorS !== null && hmRange > 0
-      ? Math.max(0, Math.min(1, (hmFloorS - bestHM.duration_s!) / hmRange))
+      ? Math.max(0, Math.min(1, (hmFloorS - bestHM.duration_s) / hmRange))
       : 0;
   const hmFillW = Math.round(hmProgress * WIDTH);
-  const hmRemaining = bestHM ? bestHM.duration_s! - HM_GOAL_S : null;
+  const hmRemaining = bestHM ? bestHM.duration_s - HM_GOAL_S : null;
 
-  // Own-baseline comparison: last 4 weeks of pace vs the 4 weeks before.
-  const recentStart = addDays(today, -(BASELINE_WINDOW_DAYS - 1));
-  const priorStart = addDays(today, -(BASELINE_WINDOW_DAYS * 2 - 1));
-  const avgPace = (pts: SeriesPoint[]) =>
-    pts.length > 0 ? pts.reduce((s, p) => s + p.value, 0) / pts.length : null;
-  const recentAvg = avgPace(pacePoints.filter((p) => p.date >= recentStart));
-  const priorAvg = avgPace(
-    pacePoints.filter((p) => p.date >= priorStart && p.date < recentStart),
-  );
+  const recentAvg = data.recent_avg_pace ?? null;
+  const priorAvg = data.prior_avg_pace ?? null;
 
   let status: Status = "neutral";
   let sentence = "Not enough recent runs to compare a pace trend.";
   if (recentAvg !== null && priorAvg !== null) {
-    const diff = recentAvg - priorAvg; // negative = faster
+    const diff = recentAvg - priorAvg;
     if (Math.abs(diff) < 2) {
       sentence = `Pace steady at ${fmtPace(recentAvg)}/km over the last 4 weeks.`;
     } else if (diff < 0) {
@@ -141,7 +101,7 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
       {best5K && (
         <div className="mt-2">
           <p className="glow-text font-mono text-[34px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-text">
-            {fmtPace(best5K.avg_pace_s_per_km!)}
+            {fmtPace(best5K.pace)}
             <span className="text-[14px] text-text-muted" style={{ fontFamily: "var(--font-sans)", textShadow: "none" }}> /km best 5K</span>
           </p>
         </div>
@@ -253,7 +213,7 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
             half marathon goal
           </p>
           <div className="mt-2 flex items-baseline justify-between font-mono tabular-nums">
-            <span className="text-[13px] text-text">{fmtTime(bestHM.duration_s!)}</span>
+            <span className="text-[13px] text-text">{fmtTime(bestHM.duration_s)}</span>
             <span className="text-[11px] text-text-muted">
               goal {fmtTime(HM_GOAL_S)}
             </span>
@@ -261,7 +221,7 @@ export function RunningChart({ activities, today }: { activities: readonly Activ
           <svg
             viewBox={`0 0 ${WIDTH} 6`}
             className="mt-1 w-full"
-            aria-label={`Half marathon progress: best ${fmtTime(bestHM.duration_s!)}, goal ${fmtTime(HM_GOAL_S)}`}
+            aria-label={`Half marathon progress: best ${fmtTime(bestHM.duration_s)}, goal ${fmtTime(HM_GOAL_S)}`}
             preserveAspectRatio="none"
           >
             <defs>

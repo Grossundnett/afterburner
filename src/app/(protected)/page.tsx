@@ -4,13 +4,8 @@ import { RunningChart } from "@/components/running-chart";
 import { SleepWake } from "@/components/sleep-wake";
 import { WeekComparison } from "@/components/week-comparison";
 import { WeightTrend } from "@/components/weight-trend";
-import { addDays, formatDate, todayIn, weekStart } from "@/lib/dates";
+import { addDays, formatDate, todayIn } from "@/lib/dates";
 import { createClient, getClaims } from "@/lib/supabase/server";
-
-// Must match the contribution grid's 7x13 cell count (91 days) — a mismatch
-// here means the grid's oldest column has no data to show even when the user
-// logged something that day.
-const WINDOW_DAYS = 91;
 
 export default async function Panel() {
   const { data: claims } = await getClaims();
@@ -33,35 +28,15 @@ export default async function Panel() {
     .maybeSingle();
 
   const today = todayIn(profile?.timezone ?? "UTC");
-  const from = addDays(today, -(WINDOW_DAYS - 1));
 
-  const [metricsRes, activitiesRes, daysRes] = await Promise.all([
-    supabase
-      .from("body_metrics")
-      .select("date, weight_kg")
-      .eq("user_id", userId)
-      .not("weight_kg", "is", null)
-      .gte("date", from)
-      .lte("date", today)
-      .order("date", { ascending: true }),
-    supabase
-      .from("activities")
-      .select("date, duration_s, sport, distance_m, avg_pace_s_per_km")
-      .eq("user_id", userId)
-      .gte("date", from)
-      .lte("date", today)
-      .order("date", { ascending: true }),
-    supabase
-      .from("days")
-      .select("date, wake_time, sleep_time, blocker_code")
-      .eq("user_id", userId)
-      .gte("date", from)
-      .lte("date", today)
-      .order("date", { ascending: true }),
-  ]);
+  // Single RPC replaces all per-table queries + readiness.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data: panelRaw, error: dbError } = await (supabase.rpc as any)(
+    "get_panel",
+    { p_today: today },
+  );
 
-  const dbError = metricsRes.error || activitiesRes.error || daysRes.error;
-  if (dbError) {
+  if (dbError || !panelRaw) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
         <div className="card max-w-md text-center" style={{ "--accent": "var(--bad)" } as React.CSSProperties}>
@@ -71,35 +46,50 @@ export default async function Panel() {
             Supabase dashboard and restore it if needed.
           </p>
           <p className="mt-2 font-mono text-[11px] leading-relaxed text-text-muted/60">
-            {dbError.message}
+            {dbError?.message ?? "No data returned"}
           </p>
         </div>
       </main>
     );
   }
 
-  const metrics = metricsRes.data;
-  const activities = activitiesRes.data;
-  const days = daysRes.data;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const panel = panelRaw as any;
 
-  // Targeted race + readiness for the HUD card
-  const { data: targetedUserRace } = await supabase
-    .from("user_races")
-    .select("race_id")
-    .eq("user_id", userId)
-    .eq("status", "target")
-    .maybeSingle();
+  const from = addDays(today, -90);
 
-  const targetedRace = targetedUserRace
-    ? (
-        await supabase
-          .from("races")
-          .select("name, sport, distance, date")
-          .eq("id", targetedUserRace.race_id)
-          .single()
-      ).data
-    : null;
+  // Derive ContributionGrid props from the grid array.
+  const minutesByDate = new Map<string, number>();
+  const activeDates = new Set<string>();
+  const loggedDates = new Set<string>();
+  const blockedDates = new Set<string>();
+  for (const g of panel.grid) {
+    if (g.state === "trained") activeDates.add(g.date);
+    if (g.state !== "not_logged") loggedDates.add(g.date);
+    if (g.state === "blocked") blockedDates.add(g.date);
+    if (g.minutes > 0) minutesByDate.set(g.date, g.minutes);
+  }
 
+  // Reconstruct blocker days for BlockersChart (component counts from raw rows).
+  const blockerDays = (panel.blockers.counts ?? []).flatMap(
+    (c: { code: string; count: number }) =>
+      Array.from({ length: c.count }, () => ({ blocker_code: c.code })),
+  );
+
+  const weightPoints = (panel.weight.points ?? []).map(
+    (p: { date: string; value: number }) => ({ date: p.date, value: p.value }),
+  );
+
+  const { streaks, week_comparison, target_race, readiness } = panel;
+
+  const curStreak: number = streaks.current_streak;
+  const longStreak: number = streaks.longest_streak;
+
+  const thisWeekKm: number = week_comparison.this_week.total_km;
+  const lastWeekKm: number = week_comparison.last_week.total_km;
+  const kmDiff = thisWeekKm - lastWeekKm;
+
+  const targetedRace = target_race.has_target ? target_race : null;
   const targetDaysAway =
     targetedRace?.date
       ? Math.ceil(
@@ -108,94 +98,6 @@ export default async function Panel() {
             (1000 * 60 * 60 * 24),
         )
       : null;
-
-  const { data: readinessRaw } = await supabase.rpc("get_readiness", {
-    p_today: today,
-  });
-  const readiness = readinessRaw as {
-    has_target: boolean;
-    race_name?: string;
-    race_date?: string;
-    needs_distances?: boolean;
-    overall?: number;
-    weeks_left?: number | null;
-    verdict?: string;
-    verdict_text?: string;
-    disciplines?: Record<
-      string,
-      { score: number; longest_m: number; leg_m: number; weekly_vol_m: number }
-    >;
-  } | null;
-
-  const minutesByDate = new Map<string, number>();
-  // Separate from minutesByDate: duration is optional on an activity (a gym
-  // entry can be just a sport, no time typed), so "was something logged" and
-  // "how many minutes" are different questions. The streak answers the first
-  // one — it must not go to zero just because duration was left blank.
-  const activeDates = new Set<string>();
-  for (const a of activities ?? []) {
-    activeDates.add(a.date);
-    if (a.duration_s !== null) {
-      const prev = minutesByDate.get(a.date) ?? 0;
-      minutesByDate.set(a.date, prev + Math.round(a.duration_s / 60));
-    }
-  }
-
-  // A `days` row exists whenever the log form was saved for that date, even
-  // with every field blank — the closest signal this schema has to "visited
-  // and logged" vs "nothing recorded at all" for the grid's honest-gaps split.
-  const loggedDates = new Set((days ?? []).map((d) => d.date));
-  const blockedDates = new Set(
-    (days ?? []).flatMap((d) => (d.blocker_code ? [d.date] : [])),
-  );
-
-  const thisMonday = weekStart(today);
-  const lastMonday = addDays(thisMonday, -7);
-  const lastSunday = addDays(thisMonday, -1);
-
-  const thisDays = (days ?? []).filter(
-    (d) => d.date >= thisMonday && d.date <= today,
-  );
-  const lastDays = (days ?? []).filter(
-    (d) => d.date >= lastMonday && d.date <= lastSunday,
-  );
-  const thisActivities = (activities ?? []).filter(
-    (a) => a.date >= thisMonday && a.date <= today,
-  );
-  const lastActivities = (activities ?? []).filter(
-    (a) => a.date >= lastMonday && a.date <= lastSunday,
-  );
-
-  const weightPoints = (metrics ?? []).flatMap((row) =>
-    row.weight_kg === null ? [] : [{ date: row.date, value: row.weight_kg }],
-  );
-
-  // HUD: streak (computed from activeDates, newest-first date list)
-  const sortedDatesDesc: string[] = [];
-  for (let i = 0; i < WINDOW_DAYS; i++) sortedDatesDesc.push(addDays(today, -i));
-
-  let curStreak = 0;
-  for (const d of sortedDatesDesc) {
-    if (activeDates.has(d)) curStreak++;
-    else if (curStreak > 0) break;
-  }
-  let longStreak = 0;
-  let run = 0;
-  for (const d of [...sortedDatesDesc].reverse()) {
-    if (activeDates.has(d)) { run++; if (run > longStreak) longStreak = run; }
-    else run = 0;
-  }
-
-  // HUD: this week km (all sports with distance)
-  const thisWeekKm =
-    thisActivities
-      .filter((a) => a.distance_m !== null)
-      .reduce((s, a) => s + (a.distance_m ?? 0), 0) / 1000;
-  const lastWeekKm =
-    lastActivities
-      .filter((a) => a.distance_m !== null)
-      .reduce((s, a) => s + (a.distance_m ?? 0), 0) / 1000;
-  const kmDiff = thisWeekKm - lastWeekKm;
 
   return (
     <main className="flex flex-1 justify-center px-5 py-7 md:px-7">
@@ -367,8 +269,8 @@ export default async function Panel() {
 
         {/* 2. What stops you + Running, side by side */}
         <div className="grid grid-cols-1 gap-5 min-[900px]:grid-cols-2">
-          <BlockersChart days={days ?? []} />
-          <RunningChart activities={activities ?? []} today={today} />
+          <BlockersChart days={blockerDays} />
+          <RunningChart data={panel.running} today={today} />
         </div>
 
         {/* 3. Weight trend — full width */}
@@ -377,12 +279,10 @@ export default async function Panel() {
         {/* 4. This week vs last + Sleep & wake, side by side */}
         <div className="grid grid-cols-1 gap-5 min-[900px]:grid-cols-2">
           <WeekComparison
-            thisDays={thisDays}
-            lastDays={lastDays}
-            thisActivities={thisActivities}
-            lastActivities={lastActivities}
+            thisWeek={week_comparison.this_week}
+            lastWeek={week_comparison.last_week}
           />
-          <SleepWake days={days ?? []} today={today} />
+          <SleepWake nights={panel.sleep.nights ?? []} today={today} />
         </div>
       </div>
     </main>

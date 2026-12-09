@@ -1,5 +1,5 @@
-import { buildScale, unwrapClockHours } from "@/lib/chart";
-import { clockToHours, formatDate, hoursToClockString } from "@/lib/dates";
+import { buildScale } from "@/lib/chart";
+import { formatDate, hoursToClockString } from "@/lib/dates";
 import { Verdict, type Status } from "./verdict";
 
 const WIDTH = 320;
@@ -9,30 +9,28 @@ const TARGET_SLEEP_H = 23; // 23:00, unwrapped
 const TARGET_WAKE_H = 7; // 07:00
 const TARGET_DURATION_H = 7;
 
-type DayRow = {
+export type SleepNight = {
   date: string;
-  wake_time: string | null;
-  sleep_time: string | null;
+  sleep_h: number;
+  wake_h: number;
+  duration_h: number;
 };
 
 type Night = { date: string; sleep: number; wake: number; duration: number };
 
 export function SleepWake({
-  days,
+  nights: rawNights,
   today,
 }: {
-  days: readonly DayRow[];
+  nights: readonly SleepNight[];
   today: string;
 }) {
-  const nights: Night[] = days.flatMap((d) => {
-    if (!d.wake_time || !d.sleep_time) return [];
-    const wake = clockToHours(d.wake_time);
-    const sleep = unwrapClockHours(d.sleep_time);
-    const duration = wake + 24 - sleep;
-    return duration > 0 && duration < 16
-      ? [{ date: d.date, sleep, wake: wake + 24, duration }]
-      : [];
-  });
+  const nights: Night[] = rawNights.map((n) => ({
+    date: n.date,
+    sleep: n.sleep_h,
+    wake: n.wake_h + 24,
+    duration: n.duration_h,
+  }));
 
   if (nights.length === 0) {
     return (

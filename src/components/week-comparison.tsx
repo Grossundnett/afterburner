@@ -1,55 +1,17 @@
-import { clockToHours, hoursToClockString } from "@/lib/dates";
-import { unwrapClockHours } from "@/lib/chart";
+import { hoursToClockString } from "@/lib/dates";
 import { Verdict, statusColor, type Status } from "./verdict";
 
 const BAR_W = 220;
 const BAR_H = 10;
 const VIEW_H = BAR_H + 4; // headroom so the last-week tick can overshoot the bar
 
-type DayRow = {
-  date: string;
-  wake_time: string | null;
-  sleep_time: string | null;
+export type WeekStats = {
+  sessions: number;
+  km_run: number;
+  total_km: number;
+  avg_wake_h: number | null;
+  avg_sleep_duration_h: number | null;
 };
-
-type ActivityRow = {
-  date: string;
-  sport: string;
-  distance_m: number | null;
-  duration_s: number | null;
-};
-
-function avgWake(days: DayRow[]): number | null {
-  const times = days.flatMap((d) =>
-    d.wake_time ? [clockToHours(d.wake_time)] : [],
-  );
-  if (times.length === 0) return null;
-  return times.reduce((a, b) => a + b, 0) / times.length;
-}
-
-/** Average sleep duration in hours. Uses unwrapClockHours on sleep so 02:00
- *  sorts after 23:30 rather than before it. */
-function avgSleepDuration(days: DayRow[]): number | null {
-  const durations = days.flatMap((d) => {
-    if (!d.wake_time || !d.sleep_time) return [];
-    const wake = clockToHours(d.wake_time);
-    const sleep = unwrapClockHours(d.sleep_time);
-    const dur = sleep >= 24 ? wake + 24 - sleep : wake + 24 - sleep;
-    return dur > 0 && dur < 24 ? [dur] : [];
-  });
-  if (durations.length === 0) return null;
-  return durations.reduce((a, b) => a + b, 0) / durations.length;
-}
-
-function sumKm(activities: ActivityRow[]): number {
-  return activities
-    .filter((a) => a.sport === "run" && a.distance_m !== null)
-    .reduce((s, a) => s + (a.distance_m ?? 0), 0) / 1000;
-}
-
-function countSessions(activities: ActivityRow[]): number {
-  return new Set(activities.map((a) => a.date)).size;
-}
 
 type Row = {
   label: string;
@@ -137,40 +99,36 @@ function BulletBar({ r }: { r: Row }) {
 }
 
 export function WeekComparison({
-  thisDays,
-  lastDays,
-  thisActivities,
-  lastActivities,
+  thisWeek,
+  lastWeek,
 }: {
-  thisDays: DayRow[];
-  lastDays: DayRow[];
-  thisActivities: ActivityRow[];
-  lastActivities: ActivityRow[];
+  thisWeek: WeekStats;
+  lastWeek: WeekStats;
 }) {
   const sessions = row(
     "Sessions",
-    countSessions(thisActivities),
-    countSessions(lastActivities),
+    thisWeek.sessions,
+    lastWeek.sessions,
     (v) => String(Math.round(v)),
     true,
   );
 
   const rows: Row[] = [
     sessions,
-    row("Km run", sumKm(thisActivities), sumKm(lastActivities), (v) => v.toFixed(1), true),
+    row("Km run", thisWeek.km_run, lastWeek.km_run, (v) => v.toFixed(1), true),
     row(
       "Avg wake",
-      avgWake(thisDays),
-      avgWake(lastDays),
+      thisWeek.avg_wake_h,
+      lastWeek.avg_wake_h,
       (v) => hoursToClockString(v),
-      false, // earlier is better
+      false,
     ),
     row(
       "Sleep",
-      avgSleepDuration(thisDays),
-      avgSleepDuration(lastDays),
+      thisWeek.avg_sleep_duration_h,
+      lastWeek.avg_sleep_duration_h,
       (v) => `${v.toFixed(1)}h`,
-      true, // more sleep is better
+      true,
     ),
   ];
 
