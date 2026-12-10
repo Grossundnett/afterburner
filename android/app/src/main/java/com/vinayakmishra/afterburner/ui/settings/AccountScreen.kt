@@ -4,18 +4,22 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +29,7 @@ import com.vinayakmishra.afterburner.ui.theme.Accent
 import com.vinayakmishra.afterburner.ui.theme.Bad
 import com.vinayakmishra.afterburner.ui.theme.Bg
 import com.vinayakmishra.afterburner.ui.theme.CascadiaMono
+import com.vinayakmishra.afterburner.ui.theme.Border
 import com.vinayakmishra.afterburner.ui.theme.Good
 import com.vinayakmishra.afterburner.ui.theme.Surface
 import com.vinayakmishra.afterburner.ui.theme.TextMuted
@@ -48,6 +53,40 @@ fun AccountScreen(viewModel: AccountViewModel) {
             fontSize = 20.sp,
             color = TextPrimary,
         )
+
+        if (s.canUseBiometric) {
+            Spacer(Modifier.height(24.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "App lock",
+                        fontFamily = CascadiaMono,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        color = TextPrimary,
+                    )
+                    Text(
+                        text = "Require fingerprint or face to open",
+                        fontFamily = CascadiaMono,
+                        fontSize = 12.sp,
+                        color = TextMuted,
+                    )
+                }
+                Switch(
+                    checked = s.appLockEnabled,
+                    onCheckedChange = { viewModel.toggleAppLock(it) },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Accent,
+                        checkedTrackColor = Accent.copy(alpha = 0.3f),
+                        uncheckedThumbColor = TextMuted,
+                        uncheckedTrackColor = Border,
+                    ),
+                )
+            }
+        }
 
         Spacer(Modifier.height(24.dp))
 

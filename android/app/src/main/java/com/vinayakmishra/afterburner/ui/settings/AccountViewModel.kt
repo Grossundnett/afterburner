@@ -1,11 +1,13 @@
 package com.vinayakmishra.afterburner.ui.settings
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.vinayakmishra.afterburner.data.AccountRepository
+import com.vinayakmishra.afterburner.data.AppLockManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,14 +19,20 @@ data class AccountState(
     val isExporting: Boolean = false,
     val isDeleting: Boolean = false,
     val confirmDelete: Boolean = false,
+    val appLockEnabled: Boolean = false,
+    val canUseBiometric: Boolean = false,
     val message: String? = null,
 )
 
-class AccountViewModel : ViewModel() {
+class AccountViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = AccountRepository()
+    private val appLock = AppLockManager(app)
 
-    private val _state = MutableStateFlow(AccountState())
+    private val _state = MutableStateFlow(AccountState(
+        appLockEnabled = appLock.isAppLockEnabled,
+        canUseBiometric = appLock.canUseBiometric(app),
+    ))
     val state: StateFlow<AccountState> = _state.asStateFlow()
 
     fun export(context: Context) {
@@ -81,5 +89,10 @@ class AccountViewModel : ViewModel() {
 
     fun cancelDelete() {
         _state.value = _state.value.copy(confirmDelete = false)
+    }
+
+    fun toggleAppLock(enabled: Boolean) {
+        appLock.isAppLockEnabled = enabled
+        _state.value = _state.value.copy(appLockEnabled = enabled)
     }
 }
