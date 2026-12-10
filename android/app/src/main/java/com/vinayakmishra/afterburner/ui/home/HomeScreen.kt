@@ -26,7 +26,7 @@ import com.vinayakmishra.afterburner.ui.theme.TextMuted
 import com.vinayakmishra.afterburner.ui.theme.TextPrimary
 
 @Composable
-fun HomeScreen(userEmail: String?, onSignOut: () -> Unit, onQuickLog: () -> Unit, onProgress: () -> Unit, onRaces: () -> Unit, onAccount: () -> Unit) {
+fun HomeScreen(userEmail: String?, onSignOut: () -> Unit, onQuickLog: () -> Unit, onProgress: () -> Unit, onRaces: () -> Unit, onHealthConnect: () -> Unit, onAccount: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -98,6 +98,22 @@ fun HomeScreen(userEmail: String?, onSignOut: () -> Unit, onQuickLog: () -> Unit
         ) {
             Text(
                 text = "Races & updates",
+                fontFamily = CascadiaMono,
+                fontSize = 14.sp,
+                color = TextPrimary,
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Button(
+            onClick = onHealthConnect,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+            shape = RoundedCornerShape(8.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Surface),
+        ) {
+            Text(
+                text = "Health Connect",
                 fontFamily = CascadiaMono,
                 fontSize = 14.sp,
                 color = TextPrimary,

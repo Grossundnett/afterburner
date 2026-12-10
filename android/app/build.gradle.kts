@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.google.id)
 
     implementation(libs.androidx.biometric)
+    implementation(libs.health.connect.client)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.security.crypto)
 

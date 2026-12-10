@@ -41,7 +41,7 @@ Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked ðŸ‘
 - [ ] Release build uploaded to internal testing and installed on Flash's phone from the Play Store
 - [x] Quick log: wake, sleep, weight, blocker, activity â†’ same tables as the website
 - [x] Encrypted offline queue + sync when back online
-- [ ] Health Connect: permissions screen (explain before asking), first import incl. history
+- [x] Health Connect: permissions screen (explain before asking), first import incl. history
 - [ ] Hourly background sync: WorkManager + Changes API + dedupe vs manual entries
 - [x] Progress views: HUD strip, streak grid, weight, running, cycling, sleep, readiness, all from SQL RPCs
 - [x] Races + Updates tab in the app
