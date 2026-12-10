@@ -1,19 +1,24 @@
 # Morning Summary — 10 Dec 2026
 
-## What shipped overnight
+## What shipped overnight (all pushed to main)
 
 | # | Item | Commit |
 |---|------|--------|
 | 1 | `android/` project (Gradle, Compose, theme, shell) | `4a831c9` |
-| 2 | Google sign-in (Credential Manager → Supabase IDToken) | `df9ea20` |
+| 2 | Google sign-in code (Credential Manager → Supabase IDToken) | `df9ea20` |
 | 3 | Quick log (wake, sleep, weight, blocker, activity) | `84d04ea` |
+| 4 | Encrypted offline queue + sync when back online | (earlier session) |
+| 5 | Progress views from `get_panel` RPC | (earlier session) |
+| 6 | Export all + Delete account (in-app + web) | (earlier session) |
+| 7 | Optional fingerprint/face app lock | (earlier session) |
+| 8 | `/privacy` page | (earlier session) |
+| 9 | Races + Updates tab in the app | `51211f2` |
+| 10 | Health Connect: permissions, reader, debug seeder | `8588228` |
+| 11 | Hourly background sync (WorkManager + HC + dedupe) | `d8aa0dd` |
 
 ## Waiting on you
 
-### 1. Run the SQL (already done per your message)
-~~`supabase/RUN_IN_THE_MORNING.md` steps 1-3~~ ✅ Done
-
-### 2. Google sign-in setup
+### 1. Google sign-in setup
 Follow `SETUP_GOOGLE_SIGNIN.md` — three steps:
 1. **Find your web client ID** in Google Cloud Console → APIs & Services → Credentials → the Web OAuth client you use for the website
 2. **Create an Android OAuth client** in the same project:
@@ -27,7 +32,7 @@ Follow `SETUP_GOOGLE_SIGNIN.md` — three steps:
    google.webClientId=<the web client ID from step 1>
    ```
 
-### 3. Event finder — manual production test plan
+### 2. Event finder — manual production test plan
 
 The scrape-races cron runs weekly (Mondays 02:00 UTC). To test one manual run:
 
@@ -36,17 +41,9 @@ The scrape-races cron runs weekly (Mondays 02:00 UTC). To test one manual run:
    curl -H "Authorization: Bearer $CRON_SECRET" \
      https://afterburner.vercel.app/api/cron/scrape-races
    ```
-2. **Watch:** Check the Vercel function logs (Logs tab, filter to `/api/cron/scrape-races`) for:
-   - Which sources were scraped (should list Tier A + Tier B sources)
-   - How many events extracted per source
-   - Any Firecrawl errors (rate limits, timeouts)
-   - Total Firecrawl credits used (logged in the response)
-3. **Check /races:** Go to `/races` on the website:
-   - Events should appear, sorted by date
-   - Each has sport, name, city/state, date
-   - "New" badge on events added in this scrape
-   - Filters (sport, distance) should narrow the list
-4. **Check in Supabase:** SQL Editor:
+2. **Watch:** Check the Vercel function logs for which sources were scraped, how many events per source, any Firecrawl errors, total credits used.
+3. **Check /races:** Events should appear sorted by date with sport, name, city/state. "New" badge on fresh events. Filters work.
+4. **Check in Supabase:**
    ```sql
    SELECT source, count(*), max(created_at) 
    FROM races 
@@ -54,15 +51,11 @@ The scrape-races cron runs weekly (Mondays 02:00 UTC). To test one manual run:
    GROUP BY source
    ORDER BY max(created_at) DESC;
    ```
-5. **Expected credits:** Each source uses 1 Firecrawl scrape credit. With ~20 sources, expect ~20 credits per run. The monthly limit is in `MONTHLY_CREDIT_LIMIT` in `src/lib/race-sources.ts`.
+5. **Expected credits:** ~20 credits per run (one per source).
 
-## Still building (no blockers)
+## Nothing unblocked is left
 
-These items don't need sign-in or Play Console and are next in queue:
-- Encrypted offline queue + sync
-- Health Connect permissions + reader
-- Progress views from SQL RPCs
-- Races + Updates tab in app
-- Export + Delete account
-- Fingerprint/face app lock
-- `/privacy` page
+All buildable Sprint 2 items are done. Remaining items are blocked on:
+- **Google sign-in**: waiting for you to do the setup above
+- **Play Console + internal testing + closed test + data safety form**: end of December per your plan
+- **Zepp import**: on hold until you share a Zepp export ZIP
