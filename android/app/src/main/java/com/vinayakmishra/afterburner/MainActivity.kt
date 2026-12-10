@@ -6,22 +6,21 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.vinayakmishra.afterburner.ui.auth.AuthViewModel
+import com.vinayakmishra.afterburner.ui.auth.SignInScreen
+import com.vinayakmishra.afterburner.ui.home.HomeScreen
+import com.vinayakmishra.afterburner.ui.theme.Accent
 import com.vinayakmishra.afterburner.ui.theme.AfterburnerTheme
 import com.vinayakmishra.afterburner.ui.theme.Bg
-import com.vinayakmishra.afterburner.ui.theme.TextMuted
-import com.vinayakmishra.afterburner.ui.theme.TextPrimary
+import io.github.jan.supabase.auth.status.SessionStatus
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,35 +28,36 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AfterburnerTheme {
-                HomeScreen()
+                AfterburnerRoot()
             }
         }
     }
 }
 
 @Composable
-fun HomeScreen() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Bg)
-            .padding(28.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "Afterburner",
-                fontSize = 26.sp,
-                fontWeight = FontWeight(650),
-                letterSpacing = (-0.01).sp,
-                color = TextPrimary,
+fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
+    val session by authViewModel.sessionStatus.collectAsState()
+
+    when (val s = session) {
+        is SessionStatus.Initializing -> {
+            Box(
+                Modifier.fillMaxSize().background(Bg),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(color = Accent)
+            }
+        }
+        is SessionStatus.NotAuthenticated -> {
+            SignInScreen(authViewModel)
+        }
+        is SessionStatus.Authenticated -> {
+            HomeScreen(
+                userEmail = s.session.user?.email,
+                onSignOut = { authViewModel.signOut() },
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Sign in to continue",
-                fontSize = 13.sp,
-                color = TextMuted,
-            )
+        }
+        is SessionStatus.RefreshFailure -> {
+            SignInScreen(authViewModel)
         }
     }
 }
