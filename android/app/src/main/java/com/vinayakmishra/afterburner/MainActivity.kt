@@ -11,12 +11,17 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vinayakmishra.afterburner.ui.auth.AuthViewModel
 import com.vinayakmishra.afterburner.ui.auth.SignInScreen
 import com.vinayakmishra.afterburner.ui.home.HomeScreen
+import com.vinayakmishra.afterburner.ui.quicklog.QuickLogScreen
+import com.vinayakmishra.afterburner.ui.quicklog.QuickLogViewModel
 import com.vinayakmishra.afterburner.ui.theme.Accent
 import com.vinayakmishra.afterburner.ui.theme.AfterburnerTheme
 import com.vinayakmishra.afterburner.ui.theme.Bg
@@ -37,6 +42,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
     val session by authViewModel.sessionStatus.collectAsState()
+    var currentScreen by rememberSaveable { mutableStateOf("home") }
 
     when (val s = session) {
         is SessionStatus.Initializing -> {
@@ -47,17 +53,23 @@ fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
                 CircularProgressIndicator(color = Accent)
             }
         }
-        is SessionStatus.NotAuthenticated -> {
+        is SessionStatus.NotAuthenticated, is SessionStatus.RefreshFailure -> {
             SignInScreen(authViewModel)
         }
         is SessionStatus.Authenticated -> {
-            HomeScreen(
-                userEmail = s.session.user?.email,
-                onSignOut = { authViewModel.signOut() },
-            )
-        }
-        is SessionStatus.RefreshFailure -> {
-            SignInScreen(authViewModel)
+            when (currentScreen) {
+                "quicklog" -> {
+                    val quickLogViewModel: QuickLogViewModel = viewModel()
+                    QuickLogScreen(viewModel = quickLogViewModel)
+                }
+                else -> {
+                    HomeScreen(
+                        userEmail = s.session.user?.email,
+                        onSignOut = { authViewModel.signOut() },
+                        onQuickLog = { currentScreen = "quicklog" },
+                    )
+                }
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,7 +26,7 @@ import com.vinayakmishra.afterburner.ui.theme.TextMuted
 import com.vinayakmishra.afterburner.ui.theme.TextPrimary
 
 @Composable
-fun HomeScreen(userEmail: String?, onSignOut: () -> Unit) {
+fun HomeScreen(userEmail: String?, onSignOut: () -> Unit, onQuickLog: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -54,16 +55,24 @@ fun HomeScreen(userEmail: String?, onSignOut: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(40.dp))
 
-        Text(
-            text = "Signed in",
-            fontFamily = CascadiaMono,
-            fontSize = 14.sp,
-            color = TextMuted,
-        )
+        Button(
+            onClick = onQuickLog,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(8.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Accent),
+        ) {
+            Text(
+                text = "Log today",
+                fontFamily = CascadiaMono,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                color = TextPrimary,
+            )
+        }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
 
         Button(
             onClick = onSignOut,
