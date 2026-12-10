@@ -42,6 +42,7 @@ import com.vinayakmishra.afterburner.ui.theme.Bg
 import com.vinayakmishra.afterburner.ui.theme.Border
 import com.vinayakmishra.afterburner.ui.theme.CascadiaMono
 import com.vinayakmishra.afterburner.ui.theme.Good
+import com.vinayakmishra.afterburner.ui.theme.Signal
 import com.vinayakmishra.afterburner.ui.theme.Surface
 import com.vinayakmishra.afterburner.ui.theme.TextMuted
 import com.vinayakmishra.afterburner.ui.theme.TextPrimary
@@ -277,11 +278,30 @@ fun QuickLogScreen(viewModel: QuickLogViewModel) {
                 Spacer(Modifier.height(12.dp))
                 Text("Saved", fontFamily = CascadiaMono, fontSize = 13.sp, color = Good)
             }
+            is SaveResult.Queued -> {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "Saved offline (${r.pending} pending)",
+                    fontFamily = CascadiaMono,
+                    fontSize = 13.sp,
+                    color = Signal,
+                )
+            }
             is SaveResult.Error -> {
                 Spacer(Modifier.height(12.dp))
                 Text(r.message, fontFamily = CascadiaMono, fontSize = 13.sp, color = Bad)
             }
             null -> {}
+        }
+
+        if (s.pendingCount > 0 && s.saveResult !is SaveResult.Queued) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "${s.pendingCount} entries waiting to sync",
+                fontFamily = CascadiaMono,
+                fontSize = 12.sp,
+                color = Signal,
+            )
         }
 
         Spacer(Modifier.height(32.dp))

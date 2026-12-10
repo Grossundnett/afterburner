@@ -59,8 +59,8 @@ fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
         is SessionStatus.Authenticated -> {
             when (currentScreen) {
                 "quicklog" -> {
-                    val quickLogViewModel: QuickLogViewModel = viewModel()
-                    QuickLogScreen(viewModel = quickLogViewModel)
+                    val quickLogVm: QuickLogViewModel = viewModel()
+                    QuickLogScreen(viewModel = quickLogVm)
                 }
                 else -> {
                     HomeScreen(

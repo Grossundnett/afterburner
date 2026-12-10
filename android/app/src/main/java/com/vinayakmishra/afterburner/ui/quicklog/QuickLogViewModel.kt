@@ -1,8 +1,8 @@
 package com.vinayakmishra.afterburner.ui.quicklog
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.vinayakmishra.afterburner.core.model.BlockerCodes
 import com.vinayakmishra.afterburner.core.model.SportRow
 import com.vinayakmishra.afterburner.data.QuickLogRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,17 +26,19 @@ data class QuickLogState(
     val sports: List<SportRow> = emptyList(),
     val isSaving: Boolean = false,
     val isLoading: Boolean = true,
+    val pendingCount: Int = 0,
     val saveResult: SaveResult? = null,
 )
 
 sealed interface SaveResult {
     data object Success : SaveResult
     data class Error(val message: String) : SaveResult
+    data class Queued(val pending: Int) : SaveResult
 }
 
-class QuickLogViewModel : ViewModel() {
+class QuickLogViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val repo = QuickLogRepository()
+    private val repo = QuickLogRepository(app)
 
     private val _state = MutableStateFlow(QuickLogState())
     val state: StateFlow<QuickLogState> = _state.asStateFlow()
@@ -54,6 +56,8 @@ class QuickLogViewModel : ViewModel() {
                 val day = repo.loadDay(date)
                 val weight = repo.loadWeight(date)
 
+                val flushed = repo.flushQueue()
+
                 _state.value = _state.value.copy(
                     sports = sports.sortedBy { it.position },
                     wakeTime = day?.wakeTime ?: "",
@@ -64,11 +68,13 @@ class QuickLogViewModel : ViewModel() {
                         if (it == it.toLong().toDouble()) it.toLong().toString()
                         else it.toString()
                     } ?: "",
+                    pendingCount = repo.pendingCount(),
                     isLoading = false,
                 )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
+                    pendingCount = repo.pendingCount(),
                     saveResult = SaveResult.Error(e.message ?: "Failed to load"),
                 )
             }
@@ -122,9 +128,11 @@ class QuickLogViewModel : ViewModel() {
                     )
                 }
 
+                val pending = repo.pendingCount()
                 _state.value = _state.value.copy(
                     isSaving = false,
-                    saveResult = SaveResult.Success,
+                    pendingCount = pending,
+                    saveResult = if (pending > 0) SaveResult.Queued(pending) else SaveResult.Success,
                     sport = null,
                     distanceKm = "",
                     durationMin = "",
@@ -133,6 +141,7 @@ class QuickLogViewModel : ViewModel() {
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isSaving = false,
+                    pendingCount = repo.pendingCount(),
                     saveResult = SaveResult.Error(e.message ?: "Save failed"),
                 )
             }
