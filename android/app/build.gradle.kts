@@ -82,6 +82,7 @@ dependencies {
 
     implementation(libs.androidx.biometric)
     implementation(libs.health.connect.client)
+    implementation(libs.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.security.crypto)
 
