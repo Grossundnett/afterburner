@@ -39,7 +39,7 @@ Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked �
 - [ ] ⏳ WAITING ON FLASH: Google sign-in — code is built (Credential Manager → Supabase IDToken, AuthViewModel, SignInScreen, HomeScreen). Follow `SETUP_GOOGLE_SIGNIN.md`: create an Android OAuth client in Google Cloud Console (debug SHA-1 `F6:3D:5E:CE:AB:9B:86:46:C1:D8:22:BD:54:6C:AF:DD:5F:FA:3D:8D`), then add supabase.url, supabase.anonKey, google.webClientId to `android/local.properties`
 - [ ] 👤 Play Console account ($25, identity check can take a few days) + **internal testing track**: Flash installs the app on his phone from the Play Store, never by side-loading APK files. File the Health Connect declaration here too (approval takes ~2–3 weeks) — **Flash will create it at the end of December 2026.** Until then, everything is built and tested on the emulator; skip this item and the internal-testing item
 - [ ] Release build uploaded to internal testing and installed on Flash's phone from the Play Store
-- [ ] Quick log: wake, sleep, weight, blocker, activity → same tables as the website
+- [x] Quick log: wake, sleep, weight, blocker, activity → same tables as the website
 - [ ] Encrypted offline queue + sync when back online
 - [ ] Health Connect: permissions screen (explain before asking), first import incl. history
 - [ ] Hourly background sync: WorkManager + Changes API + dedupe vs manual entries
