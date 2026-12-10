@@ -16,23 +16,18 @@
 | 10 | Health Connect: permissions, reader, debug seeder | `8588228` |
 | 11 | Hourly background sync (WorkManager + HC + dedupe) | `d8aa0dd` |
 
+## Tested on emulator (10 Dec afternoon)
+
+- **Google sign-in**: end-to-end working (one-tap picker → Supabase IDToken → authenticated home). Commits `16b095c` (dual credential options) + `39b899c` (status bar fix).
+- **Progress**: real data from `get_panel` — streak, weight, sleep, running all rendering.
+- **Races + Updates**: both tabs working, empty-state correct.
+- **Health Connect**: rationale card + permissions flow working, denied-state handled.
+- **Quick log**: logged a test entry (wake 07:00, weight 67 kg, run) for 2026-12-10 — **check on website, tell me to delete it**.
+- **Status bar fix**: Races and Health Connect screens had tabs/content drawn behind the status bar; fixed with `statusBarsPadding()`.
+
 ## Waiting on you
 
-### 1. Google sign-in setup
-Follow `SETUP_GOOGLE_SIGNIN.md` — three steps:
-1. **Find your web client ID** in Google Cloud Console → APIs & Services → Credentials → the Web OAuth client you use for the website
-2. **Create an Android OAuth client** in the same project:
-   - Type: Android
-   - Package: `com.vinayakmishra.afterburner`
-   - SHA-1: `F6:3D:5E:CE:AB:9B:86:46:C1:D8:22:BD:54:6C:AF:DD:5F:FA:3D:8D`
-3. **Add to `android/local.properties`:**
-   ```
-   supabase.url=<your NEXT_PUBLIC_SUPABASE_URL>
-   supabase.anonKey=<your NEXT_PUBLIC_SUPABASE_ANON_KEY>
-   google.webClientId=<the web client ID from step 1>
-   ```
-
-### 2. Event finder — manual production test plan
+### 1. Event finder — manual production test plan
 
 The scrape-races cron runs weekly (Mondays 02:00 UTC). To test one manual run:
 
@@ -55,7 +50,6 @@ The scrape-races cron runs weekly (Mondays 02:00 UTC). To test one manual run:
 
 ## Nothing unblocked is left
 
-All buildable Sprint 2 items are done. Remaining items are blocked on:
-- **Google sign-in**: waiting for you to do the setup above
+All buildable Sprint 2 items are done. Google sign-in is now also done. Remaining items are blocked on:
 - **Play Console + internal testing + closed test + data safety form**: end of December per your plan
 - **Zepp import**: on hold until you share a Zepp export ZIP
