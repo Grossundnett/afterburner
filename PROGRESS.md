@@ -44,9 +44,9 @@ Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked �
 - [ ] Health Connect: permissions screen (explain before asking), first import incl. history
 - [ ] Hourly background sync: WorkManager + Changes API + dedupe vs manual entries
 - [x] Progress views: HUD strip, streak grid, weight, running, cycling, sleep, readiness, all from SQL RPCs
-- [ ] Races + Updates tab in the app
+- [x] Races + Updates tab in the app
 - [x] Export all (CSV/JSON) + Delete my account and data (in-app + web link)
-- [ ] Optional fingerprint/face app lock
+- [x] Optional fingerprint/face app lock
 - [ ] Website `/privacy` page + Play data safety form + store listing
 - [ ] 👤 Closed test: 12+ testers for 14 days → apply for production
 - ⏸ Zepp share into the app: waits for Zepp export samples

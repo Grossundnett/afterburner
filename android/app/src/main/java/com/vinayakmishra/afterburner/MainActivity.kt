@@ -33,6 +33,8 @@ import com.vinayakmishra.afterburner.ui.settings.AccountScreen
 import com.vinayakmishra.afterburner.ui.settings.AccountViewModel
 import com.vinayakmishra.afterburner.ui.quicklog.QuickLogScreen
 import com.vinayakmishra.afterburner.ui.quicklog.QuickLogViewModel
+import com.vinayakmishra.afterburner.ui.races.RacesScreen
+import com.vinayakmishra.afterburner.ui.races.RacesViewModel
 import com.vinayakmishra.afterburner.ui.theme.Accent
 import com.vinayakmishra.afterburner.ui.theme.AfterburnerTheme
 import com.vinayakmishra.afterburner.ui.theme.Bg
@@ -148,6 +150,10 @@ fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
                     val progressVm: ProgressViewModel = viewModel()
                     ProgressScreen(viewModel = progressVm)
                 }
+                "races" -> {
+                    val racesVm: RacesViewModel = viewModel()
+                    RacesScreen(viewModel = racesVm)
+                }
                 "account" -> {
                     val accountVm: AccountViewModel = viewModel()
                     AccountScreen(viewModel = accountVm)
@@ -158,6 +164,7 @@ fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
                         onSignOut = { authViewModel.signOut() },
                         onQuickLog = { currentScreen = "quicklog" },
                         onProgress = { currentScreen = "progress" },
+                        onRaces = { currentScreen = "races" },
                         onAccount = { currentScreen = "account" },
                     )
                 }
