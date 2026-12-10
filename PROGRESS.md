@@ -43,7 +43,7 @@ Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked ðŸ‘
 - [x] Encrypted offline queue + sync when back online
 - [ ] Health Connect: permissions screen (explain before asking), first import incl. history
 - [ ] Hourly background sync: WorkManager + Changes API + dedupe vs manual entries
-- [ ] Progress views: HUD strip, streak grid, weight, running, cycling, sleep, readiness, all from SQL RPCs
+- [x] Progress views: HUD strip, streak grid, weight, running, cycling, sleep, readiness, all from SQL RPCs
 - [ ] Races + Updates tab in the app
 - [ ] Export all (CSV/JSON) + Delete my account and data (in-app + web link)
 - [ ] Optional fingerprint/face app lock

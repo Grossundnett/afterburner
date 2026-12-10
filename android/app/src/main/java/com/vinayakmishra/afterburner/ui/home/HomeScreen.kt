@@ -26,7 +26,7 @@ import com.vinayakmishra.afterburner.ui.theme.TextMuted
 import com.vinayakmishra.afterburner.ui.theme.TextPrimary
 
 @Composable
-fun HomeScreen(userEmail: String?, onSignOut: () -> Unit, onQuickLog: () -> Unit, onProgress: () -> Unit) {
+fun HomeScreen(userEmail: String?, onSignOut: () -> Unit, onQuickLog: () -> Unit, onProgress: () -> Unit, onAccount: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -82,6 +82,22 @@ fun HomeScreen(userEmail: String?, onSignOut: () -> Unit, onQuickLog: () -> Unit
         ) {
             Text(
                 text = "Progress",
+                fontFamily = CascadiaMono,
+                fontSize = 14.sp,
+                color = TextPrimary,
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Button(
+            onClick = onAccount,
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+            shape = RoundedCornerShape(8.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Surface),
+        ) {
+            Text(
+                text = "Your data",
                 fontFamily = CascadiaMono,
                 fontSize = 14.sp,
                 color = TextPrimary,

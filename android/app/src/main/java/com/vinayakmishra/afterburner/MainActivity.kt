@@ -22,6 +22,8 @@ import com.vinayakmishra.afterburner.ui.auth.SignInScreen
 import com.vinayakmishra.afterburner.ui.home.HomeScreen
 import com.vinayakmishra.afterburner.ui.progress.ProgressScreen
 import com.vinayakmishra.afterburner.ui.progress.ProgressViewModel
+import com.vinayakmishra.afterburner.ui.settings.AccountScreen
+import com.vinayakmishra.afterburner.ui.settings.AccountViewModel
 import com.vinayakmishra.afterburner.ui.quicklog.QuickLogScreen
 import com.vinayakmishra.afterburner.ui.quicklog.QuickLogViewModel
 import com.vinayakmishra.afterburner.ui.theme.Accent
@@ -68,12 +70,17 @@ fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
                     val progressVm: ProgressViewModel = viewModel()
                     ProgressScreen(viewModel = progressVm)
                 }
+                "account" -> {
+                    val accountVm: AccountViewModel = viewModel()
+                    AccountScreen(viewModel = accountVm)
+                }
                 else -> {
                     HomeScreen(
                         userEmail = s.session.user?.email,
                         onSignOut = { authViewModel.signOut() },
                         onQuickLog = { currentScreen = "quicklog" },
                         onProgress = { currentScreen = "progress" },
+                        onAccount = { currentScreen = "account" },
                     )
                 }
             }

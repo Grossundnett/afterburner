@@ -1,5 +1,6 @@
 import { createClient, getClaims } from "@/lib/supabase/server";
 import { stravaConfigured, stravaEnabled } from "@/lib/strava";
+import { DataCard } from "./data-card";
 import { GoalWeightCard } from "./goal-weight-card";
 import { StravaCard } from "./strava-card";
 
@@ -66,6 +67,8 @@ export default async function SettingsPage({
             statusMsg={statusMsg}
           />
         )}
+
+        <DataCard />
       </div>
     </main>
   );
