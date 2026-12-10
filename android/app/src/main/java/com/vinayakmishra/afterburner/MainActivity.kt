@@ -20,6 +20,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vinayakmishra.afterburner.ui.auth.AuthViewModel
 import com.vinayakmishra.afterburner.ui.auth.SignInScreen
 import com.vinayakmishra.afterburner.ui.home.HomeScreen
+import com.vinayakmishra.afterburner.ui.progress.ProgressScreen
+import com.vinayakmishra.afterburner.ui.progress.ProgressViewModel
 import com.vinayakmishra.afterburner.ui.quicklog.QuickLogScreen
 import com.vinayakmishra.afterburner.ui.quicklog.QuickLogViewModel
 import com.vinayakmishra.afterburner.ui.theme.Accent
@@ -62,11 +64,16 @@ fun AfterburnerRoot(authViewModel: AuthViewModel = viewModel()) {
                     val quickLogVm: QuickLogViewModel = viewModel()
                     QuickLogScreen(viewModel = quickLogVm)
                 }
+                "progress" -> {
+                    val progressVm: ProgressViewModel = viewModel()
+                    ProgressScreen(viewModel = progressVm)
+                }
                 else -> {
                     HomeScreen(
                         userEmail = s.session.user?.email,
                         onSignOut = { authViewModel.signOut() },
                         onQuickLog = { currentScreen = "quicklog" },
+                        onProgress = { currentScreen = "progress" },
                     )
                 }
             }

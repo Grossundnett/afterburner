@@ -40,7 +40,7 @@ Spec: `documentation/APP_PLAN.md`. Style: `/afterburner_style`. Items marked �
 - [ ] 👤 Play Console account ($25, identity check can take a few days) + **internal testing track**: Flash installs the app on his phone from the Play Store, never by side-loading APK files. File the Health Connect declaration here too (approval takes ~2–3 weeks) — **Flash will create it at the end of December 2026.** Until then, everything is built and tested on the emulator; skip this item and the internal-testing item
 - [ ] Release build uploaded to internal testing and installed on Flash's phone from the Play Store
 - [x] Quick log: wake, sleep, weight, blocker, activity → same tables as the website
-- [ ] Encrypted offline queue + sync when back online
+- [x] Encrypted offline queue + sync when back online
 - [ ] Health Connect: permissions screen (explain before asking), first import incl. history
 - [ ] Hourly background sync: WorkManager + Changes API + dedupe vs manual entries
 - [ ] Progress views: HUD strip, streak grid, weight, running, cycling, sleep, readiness, all from SQL RPCs
