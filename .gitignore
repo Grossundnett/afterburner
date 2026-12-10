@@ -49,3 +49,13 @@ supabase/.temp/
 
 # personal transaction exports — contain real financial data
 *.csv
+
+# Android
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/core/build/
+android/.idea/
+*.apk
+*.aab
